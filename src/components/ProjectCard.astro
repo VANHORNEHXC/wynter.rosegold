@@ -1,5 +1,6 @@
 ---
 import type { SiteProject } from '../lib/projects';
+import { imageWebpSet } from '../lib/images';
 
 interface Props {
   project: SiteProject;
@@ -23,13 +24,18 @@ const { title, location, year, discipline, summary, cover, coverAlt } = project;
   <div class:list={['overflow-hidden bg-sand', ratio]}>
     {
       cover ? (
-        <img
-          src={cover}
-          alt={coverAlt}
-          loading="lazy"
-          decoding="async"
-          class="h-full w-full object-cover"
-        />
+        <picture class="block h-full w-full">
+          {imageWebpSet(cover) && <source type="image/webp" srcset={imageWebpSet(cover)} sizes="(min-width: 1024px) 55vw, (min-width: 640px) 50vw, 100vw" />}
+          <img
+            src={cover}
+            alt={coverAlt}
+            width="1600"
+            height="1189"
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-cover"
+          />
+        </picture>
       ) : (
         <div class="h-full w-full bg-sand" />
       )
@@ -41,7 +47,7 @@ const { title, location, year, discipline, summary, cover, coverAlt } = project;
       <Heading class="display-md transition-colors group-hover:text-clay">
         {title}
       </Heading>
-      <span class="num shrink-0 text-sm text-ink/60">{year}</span>
+      <span class="num shrink-0 text-sm text-ink/75">{year}</span>
     </div>
     <p class="mt-0.5 text-sm text-ink/70">{discipline}, {location}</p>
   </div>

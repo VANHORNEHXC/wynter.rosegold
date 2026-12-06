@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+/* The site uses upright Latin type. Load only those WOFF2 subsets. */
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter Tight Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2") format("woff2");
+}
+
 @theme {
   --color-bone: #f3efe6;
   --color-paper: #faf8f2;
@@ -286,15 +303,15 @@ body::after {
    something to do: the two figure captions and the project labels. Neutral
 tint, hairline edge, no glow, no highlight, square corners like the rest. */
 .glass {
-  background-color: color-mix(in oklab, var(--color-bone) 94%, transparent);
+  background-color: color-mix(in oklab, var(--color-bone) 96%, transparent);
   border: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
-    background-color: color-mix(in oklab, var(--color-bone) 70%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.06);
-    backdrop-filter: blur(18px) saturate(1.06);
+    background-color: color-mix(in oklab, var(--color-bone) 80%, transparent);
+    -webkit-backdrop-filter: blur(12px) saturate(1.04);
+    backdrop-filter: blur(12px) saturate(1.04);
   }
 }
 
