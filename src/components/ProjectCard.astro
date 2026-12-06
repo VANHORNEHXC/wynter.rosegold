@@ -1,0 +1,40 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, location, year, discipline, summary, tone } = project.data;
+
+// Placeholder plates until real photography lands. Full class strings so
+// Tailwind keeps them in the build.
+const plates: Record<string, string> = {
+  clay: 'bg-linear-to-br from-clay/30 to-sand',
+  moss: 'bg-linear-to-br from-moss/25 to-sand',
+  sand: 'bg-linear-to-br from-sand to-paper',
+};
+
+const plate = plates[tone] ?? plates.sand;
+---
+
+<a href={`/projects/${project.id}`} class="group block">
+  <div
+    class:list={[
+      'relative aspect-4/3 w-full overflow-hidden',
+      plate,
+    ]}
+  >
+    <span class="label absolute bottom-4 left-4">{discipline}</span>
+  </div>
+  <div class="mt-4 flex items-baseline justify-between gap-4">
+    <h3 class="font-display text-xl tracking-tight transition-colors group-hover:text-clay">
+      {title}
+    </h3>
+    <span class="text-xs text-ash">{year}</span>
+  </div>
+  <p class="mt-1 text-sm text-ash">
+    {location} — {summary}
+  </p>
+</a>

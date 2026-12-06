@@ -1,0 +1,290 @@
+---
+import Site from '../layouts/Site.astro';
+import { site } from '../lib/site';
+import { whatsappEnabled, whatsappNumber, whatsappLink } from '../lib/whatsapp';
+import { budgetBands, projectTypes, timelines } from '../lib/validation';
+
+const sentRef = Astro.url.searchParams.get('ref');
+
+const field =
+  'w-full border border-ink/15 bg-paper px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-clay';
+const labelClass = 'block text-xs uppercase tracking-[0.16em] text-ash';
+---
+
+<Site
+  title="Start a project"
+  description="Send a project brief to Wynter Rosegold: location, scope, budget range and any drawings or photographs."
+>
+  <section class="mx-auto max-w-3xl px-6 pt-16 sm:pt-20">
+    <p class="label">Project brief</p>
+    <h1 class="mt-4 font-display text-3xl tracking-tight sm:text-5xl">
+      Start with the essentials.
+    </h1>
+    <p class="mt-5 max-w-xl text-base leading-relaxed text-ash">
+      Five minutes now saves a phone call later. Attach whatever you already
+      have — photographs, a floor plan, a survey — and you will get a reference
+      number back immediately.
+    </p>
+
+    <div
+      id="brief-success"
+      hidden={!sentRef}
+      class="mt-10 border border-ink/10 bg-paper p-8"
+    >
+      <p class="label">Received</p>
+      <h2 class="mt-3 font-display text-2xl tracking-tight">
+        Thank you — that has arrived.
+      </h2>
+      <p class="mt-3 text-sm leading-relaxed text-ash">
+        Your reference is <strong data-ref class="text-ink">{sentRef ?? ''}</strong>.
+        Keep it if you would like to continue the conversation on WhatsApp.
+        Replies usually come within two working days.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        {
+          whatsappEnabled && (
+            <a
+              data-wa
+              href={whatsappLink(
+                `Hello Wynter, my brief reference is ${sentRef ?? ''}.`,
+              )}
+              target="_blank"
+              rel="noopener"
+              class="border border-ink bg-ink px-5 py-3 text-xs uppercase tracking-[0.16em] text-bone transition-colors hover:bg-transparent hover:text-ink"
+            >
+              Continue on WhatsApp
+            </a>
+          )
+        }
+        <a
+          href="/projects"
+          class="border border-ink/20 px-5 py-3 text-xs uppercase tracking-[0.16em] text-ink transition-colors hover:border-ink"
+        >
+          See the work
+        </a>
+      </div>
+    </div>
+
+    <form
+      id="brief"
+      method="post"
+      action="/api/submit"
+      hidden={Boolean(sentRef)}
+      data-wa={whatsappNumber || undefined}
+      enctype="multipart/form-data"
+      class="mt-10 space-y-6"
+    >
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div class="space-y-2">
+          <label class={labelClass} for="name">Your name *</label>
+          <input id="name" name="name" type="text" required maxlength="120" autocomplete="name" class={field} />
+        </div>
+        <div class="space-y-2">
+          <label class={labelClass} for="email">Email *</label>
+          <input id="email" name="email" type="email" required maxlength="160" autocomplete="email" class={field} />
+        </div>
+        <div class="space-y-2">
+          <label class={labelClass} for="phone">Phone or WhatsApp</label>
+          <input id="phone" name="phone" type="tel" maxlength="40" autocomplete="tel" class={field} />
+        </div>
+        <div class="space-y-2">
+          <label class={labelClass} for="projectType">Project type *</label>
+          <select id="projectType" name="projectType" required class={field}>
+            <option value="">Choose one</option>
+            {projectTypes.map((type) => <option value={type}>{type}</option>)}
+          </select>
+        </div>
+        <div class="space-y-2">
+          <label class={labelClass} for="location">Location</label>
+          <input id="location" name="location" type="text" maxlength="160" placeholder="Suburb, city or site address" class={field} />
+        </div>
+        <div class="space-y-2">
+          <label class={labelClass} for="areaSqft">Approximate area (sq ft)</label>
+          <input id="areaSqft" name="areaSqft" type="number" min="0" max="2000000" step="1" class={field} />
+        </div>
+        <div class="space-y-2">
+          <label class={labelClass} for="budgetBand">Budget range</label>
+          <select id="budgetBand" name="budgetBand" class={field}>
+            <option value="">Prefer not to say</option>
+            {budgetBands.map((band) => <option value={band}>{band}</option>)}
+          </select>
+        </div>
+        <div class="space-y-2">
+          <label class={labelClass} for="timeline">When would you like to start?</label>
+          <select id="timeline" name="timeline" class={field}>
+            <option value="">Not sure yet</option>
+            {timelines.map((timeline) => <option value={timeline}>{timeline}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <label class={labelClass} for="message">About the project *</label>
+        <textarea
+          id="message"
+          name="message"
+          rows="7"
+          required
+          minlength="20"
+          maxlength="4000"
+          placeholder="What exists now, what you would like it to become, and anything that has to stay."
+          class={field}
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label class={labelClass} for="attachments">
+          Drawings or photographs
+        </label>
+        <input
+          id="attachments"
+          name="attachments"
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"
+          class="w-full border border-dashed border-ink/25 bg-paper px-3 py-2.5 text-sm text-ash"
+        />
+        <p class="text-xs text-ash">
+          Up to 10 files, 50 MB each. JPG, PNG, WebP, HEIC or PDF.
+        </p>
+      </div>
+
+      <p id="form-status" hidden class="text-sm text-ash"></p>
+
+      <div class="flex flex-wrap items-center gap-4 border-t border-ink/10 pt-6">
+        <button
+          id="brief-submit"
+          type="submit"
+          class="border border-ink bg-ink px-6 py-3 text-xs uppercase tracking-[0.16em] text-bone transition-colors hover:bg-transparent hover:text-ink disabled:cursor-wait disabled:opacity-60"
+        >
+          Send the brief
+        </button>
+        <p class="text-xs text-ash">
+          Used only to reply to you. No list, no newsletter. Or email
+          <a class="underline decoration-clay underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      </div>
+    </form>
+  </section>
+</Site>
+
+<script>
+  import { upload } from '@vercel/blob/client';
+
+  type Uploaded = {
+    url: string;
+    pathname: string;
+    filename: string;
+    mime: string;
+    bytes: number;
+  };
+
+  const form = document.getElementById('brief') as HTMLFormElement | null;
+  const statusEl = document.getElementById('form-status') as HTMLElement | null;
+  const successEl = document.getElementById('brief-success') as HTMLElement | null;
+  const submitBtn = document.getElementById('brief-submit') as HTMLButtonElement | null;
+
+  function setStatus(message: string) {
+    if (!statusEl) return;
+    statusEl.textContent = message;
+    statusEl.hidden = message.length === 0;
+  }
+
+  function showSuccess(ref: string) {
+    if (!form || !successEl) return;
+    setStatus('');
+    form.hidden = true;
+    successEl.hidden = false;
+
+    const refEl = successEl.querySelector<HTMLElement>('[data-ref]');
+    if (refEl) refEl.textContent = ref;
+
+    const wa = successEl.querySelector<HTMLAnchorElement>('[data-wa]');
+    const number = form.dataset.wa ?? '';
+    if (wa && number) {
+      const text = `Hello Wynter, my brief reference is ${ref}.`;
+      wa.href = `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+    }
+
+    successEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!form || !submitBtn) return;
+
+    const data = new FormData(form);
+    const fileInput = form.querySelector<HTMLInputElement>('input[type="file"]');
+    const files = Array.from(fileInput?.files ?? []);
+
+    submitBtn.disabled = true;
+
+    try {
+      const uploaded: Uploaded[] = [];
+
+      for (const [index, file] of files.entries()) {
+        setStatus(`Uploading ${index + 1} of ${files.length} — ${file.name}`);
+        // Straight from the browser to Blob: files never pass through the
+        // function, which caps request bodies at 4.5 MB.
+        const blob = await upload(file.name, file, {
+          access: 'public',
+          handleUploadUrl: '/api/upload',
+          multipart: file.size > 90 * 1024 * 1024,
+        });
+        uploaded.push({
+          url: blob.url,
+          pathname: blob.pathname,
+          filename: file.name,
+          mime: file.type || 'application/octet-stream',
+          bytes: file.size,
+        });
+      }
+
+      setStatus('Sending your brief…');
+
+      const areaRaw = String(data.get('areaSqft') ?? '').trim();
+
+      const payload = {
+        name: String(data.get('name') ?? ''),
+        email: String(data.get('email') ?? ''),
+        phone: String(data.get('phone') ?? ''),
+        projectType: String(data.get('projectType') ?? ''),
+        location: String(data.get('location') ?? ''),
+        areaSqft: areaRaw === '' ? undefined : Number(areaRaw),
+        budgetBand: String(data.get('budgetBand') ?? '') || undefined,
+        timeline: String(data.get('timeline') ?? '') || undefined,
+        message: String(data.get('message') ?? ''),
+        files: uploaded,
+      };
+
+      const response = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const result = (await response.json()) as {
+        ref?: string;
+        error?: string;
+        fields?: Record<string, string>;
+      };
+
+      if (!response.ok) {
+        const detail = result.fields
+          ? Object.values(result.fields).join(' ')
+          : '';
+        throw new Error([result.error, detail].filter(Boolean).join(' ') || 'Something went wrong.');
+      }
+
+      showSuccess(result.ref ?? '');
+    } catch (error) {
+      setStatus(
+        error instanceof Error
+          ? error.message
+          : 'Something went wrong. Please email instead.',
+      );
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>

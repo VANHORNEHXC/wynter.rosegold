@@ -1,0 +1,139 @@
+---
+import Site from '../layouts/Site.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../lib/site';
+import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+
+const selected = projects.filter((project) => project.data.featured);
+const shown = (selected.length > 0 ? selected : projects).slice(0, 3);
+
+const capabilities = [
+  {
+    title: 'Architecture',
+    body: 'New houses, additions and the quiet structural work that makes an old building usable again.',
+  },
+  {
+    title: 'Interiors',
+    body: 'Plans, joinery, materials and light, resolved together rather than applied at the end.',
+  },
+  {
+    title: 'Delivery',
+    body: 'Documentation, consultants and site attendance, so what was drawn is what gets built.',
+  },
+];
+---
+
+<Site>
+  <section class="mx-auto max-w-6xl px-6 pt-16 sm:pt-24">
+    <p class="label">{site.tagline}</p>
+    <h1
+      class="mt-6 max-w-3xl font-display text-4xl leading-[1.08] tracking-tight sm:text-6xl"
+    >
+      Houses that hold a life.
+    </h1>
+    <p class="mt-6 max-w-xl text-lg leading-relaxed text-ash">
+      Every project starts as a conversation about how you actually live — then
+      works outward, through light, material and proportion, until the plan fits
+      the life rather than the other way around.
+    </p>
+    <div class="mt-10 flex flex-wrap items-center gap-3">
+      <a
+        href="/submit"
+        class="border border-ink bg-ink px-6 py-3 text-xs uppercase tracking-[0.16em] text-bone transition-colors hover:bg-transparent hover:text-ink"
+      >
+        Start a project
+      </a>
+      <a
+        href="/projects"
+        class="border border-ink/20 px-6 py-3 text-xs uppercase tracking-[0.16em] text-ink transition-colors hover:border-ink"
+      >
+        See the work
+      </a>
+      {
+        whatsappEnabled && (
+          <a
+            href={whatsappLink(
+              'Hello Wynter, I found your site and would like to talk about a project.',
+            )}
+            target="_blank"
+            rel="noopener"
+            class="text-xs uppercase tracking-[0.16em] text-ash underline decoration-clay underline-offset-8 hover:text-ink"
+          >
+            Or WhatsApp
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-6 pt-20 sm:pt-28">
+    <div class="flex items-baseline justify-between gap-6 border-b border-ink/10 pb-4">
+      <h2 class="label">Selected work</h2>
+      <a href="/projects" class="text-xs text-ash hover:text-ink">All projects</a>
+    </div>
+    <div class="mt-8 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+      {shown.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+
+  <section class="mt-24 bg-paper py-16">
+    <div class="mx-auto max-w-6xl px-6">
+      <h2 class="max-w-2xl font-display text-2xl leading-snug tracking-tight sm:text-3xl">
+        A small studio, deliberately. One project at a time, from first sketch to
+        the day the keys are handed over.
+      </h2>
+      <div class="mt-12 grid gap-10 sm:grid-cols-3">
+        {
+          capabilities.map((item, index) => (
+            <div class="border-t border-ink/10 pt-5">
+              <span class="label">{String(index + 1).padStart(2, '0')}</span>
+              <h3 class="mt-3 font-display text-lg">{item.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-ash">{item.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-6 pt-20">
+    <div
+      class="flex flex-col gap-6 border border-ink/10 bg-paper p-8 sm:flex-row sm:items-center sm:justify-between sm:p-12"
+    >
+      <div class="max-w-lg">
+        <h2 class="font-display text-2xl tracking-tight">
+          Tell me about the project.
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-ash">
+          A short brief, a few photographs if you have them, and a rough idea of
+          budget. If email is not your thing, WhatsApp works just as well.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a
+          href="/submit"
+          class="border border-ink bg-ink px-6 py-3 text-xs uppercase tracking-[0.16em] text-bone transition-colors hover:bg-transparent hover:text-ink"
+        >
+          Send a brief
+        </a>
+        {
+          whatsappEnabled && (
+            <a
+              href={whatsappLink('Hello Wynter, I would like to discuss a project.')}
+              target="_blank"
+              rel="noopener"
+              class="border border-ink/20 px-6 py-3 text-xs uppercase tracking-[0.16em] text-ink transition-colors hover:border-ink"
+            >
+              WhatsApp
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </section>
+</Site>

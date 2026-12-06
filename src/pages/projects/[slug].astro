@@ -1,0 +1,73 @@
+---
+import Site from '../../layouts/Site.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, location, year, discipline, summary, tone } = project.data;
+
+const plates: Record<string, string> = {
+  clay: 'bg-linear-to-br from-clay/30 to-sand',
+  moss: 'bg-linear-to-br from-moss/25 to-sand',
+  sand: 'bg-linear-to-br from-sand to-paper',
+};
+---
+
+<Site title={title} description={summary}>
+  <article class="mx-auto max-w-6xl px-6 pt-16 sm:pt-20">
+    <div class:list={['aspect-21/9 w-full overflow-hidden', plates[tone] ?? plates.sand]}>
+    </div>
+
+    <header class="mt-10 max-w-3xl">
+      <p class="label">{discipline}</p>
+      <h1 class="mt-4 font-display text-4xl leading-tight tracking-tight sm:text-5xl">
+        {title}
+      </h1>
+      <p class="mt-4 text-base text-ash">{summary}</p>
+    </header>
+
+    <dl
+      class="mt-10 grid max-w-3xl gap-6 border-y border-ink/10 py-6 text-sm sm:grid-cols-3"
+    >
+      <div>
+        <dt class="label">Location</dt>
+        <dd class="mt-1">{location}</dd>
+      </div>
+      <div>
+        <dt class="label">Year</dt>
+        <dd class="mt-1">{year}</dd>
+      </div>
+      <div>
+        <dt class="label">Discipline</dt>
+        <dd class="mt-1">{discipline}</dd>
+      </div>
+    </dl>
+
+    <div class="mt-10 max-w-2xl space-y-5 text-base leading-relaxed">
+      <Content />
+    </div>
+
+    <div class="mt-16 flex flex-wrap items-center gap-4 border-t border-ink/10 pt-8">
+      <a
+        href="/projects"
+        class="text-xs uppercase tracking-[0.16em] text-ash hover:text-ink"
+      >
+        All projects
+      </a>
+      <a
+        href="/submit"
+        class="border border-ink bg-ink px-6 py-3 text-xs uppercase tracking-[0.16em] text-bone transition-colors hover:bg-transparent hover:text-ink"
+      >
+        Start a project like this
+      </a>
+    </div>
+  </article>
+</Site>

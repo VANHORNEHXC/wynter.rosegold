@@ -1,0 +1,69 @@
+---
+import { site } from '../lib/site';
+import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-ink/10 bg-paper">
+  <div
+    class="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4"
+  >
+    <div class="space-y-2">
+      <p class="font-display text-lg">{site.name}</p>
+      <p class="text-sm text-ash">{site.city}</p>
+    </div>
+
+    <div class="space-y-2 text-sm">
+      <p class="label">Studio</p>
+      <p class="text-ash">{site.hours}</p>
+      <a class="block text-ink hover:text-clay" href={`tel:${site.phoneHref}`}>
+        {site.phone}
+      </a>
+    </div>
+
+    <div class="space-y-2 text-sm">
+      <p class="label">Enquiries</p>
+      <a class="block text-ink hover:text-clay" href={`mailto:${site.email}`}>
+        {site.email}
+      </a>
+      {
+        whatsappEnabled && (
+          <a
+            class="block text-ink hover:text-clay"
+            href={whatsappLink('Hello Wynter, I would like to discuss a project.')}
+            target="_blank"
+            rel="noopener"
+          >
+            WhatsApp
+          </a>
+        )
+      }
+      <a
+        class="block text-ink hover:text-clay"
+        href={site.instagram}
+        target="_blank"
+        rel="noopener"
+      >
+        Instagram
+      </a>
+    </div>
+
+    <div class="space-y-2 text-sm">
+      <p class="label">Start</p>
+      <a class="block text-ink hover:text-clay" href="/submit">
+        Send a project brief
+      </a>
+      <p class="text-ash">Replies within two working days.</p>
+    </div>
+  </div>
+
+  <div class="border-t border-ink/10">
+    <div
+      class="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-xs text-ash sm:flex-row sm:justify-between"
+    >
+      <p>&copy; {year} {site.name}. All rights reserved.</p>
+      <p>Architecture, interiors and project delivery.</p>
+    </div>
+  </div>
+</footer>
