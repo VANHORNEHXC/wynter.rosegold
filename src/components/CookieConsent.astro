@@ -1,0 +1,59 @@
+---
+import { dictionary } from '../lib/i18n';
+
+const t = dictionary(Astro.locals.locale);
+---
+
+<section
+  data-cookie-consent
+  hidden
+  aria-label={t.cookies.title}
+  class="fixed inset-x-3 bottom-3 z-50 sm:inset-x-6 sm:bottom-6"
+>
+  <div
+    class="glass mx-auto flex max-w-3xl flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6"
+  >
+    <div class="min-w-0">
+      <p class="text-sm font-medium text-ink">{t.cookies.title}</p>
+      <p class="mt-1 text-sm leading-relaxed text-ash">
+        {t.cookies.body}
+        <a
+          href="/privacy"
+          class="underline decoration-clay underline-offset-4 hover:text-clay"
+        >
+          {t.cookies.policy}
+        </a>
+      </p>
+    </div>
+    <div class="flex shrink-0 flex-wrap gap-2">
+      <button type="button" data-consent="declined" class="action-outline">
+        {t.cookies.decline}
+      </button>
+      <button type="button" data-consent="accepted" class="action">
+        {t.cookies.accept}
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { enableAnalytics, readConsent, saveConsent } from '../lib/analytics';
+
+  const banner = document.querySelector<HTMLElement>('[data-cookie-consent]');
+  const stored = readConsent();
+
+  if (stored === 'accepted') {
+    enableAnalytics();
+  } else if (!stored && banner) {
+    banner.hidden = false;
+  }
+
+  banner?.querySelectorAll<HTMLButtonElement>('[data-consent]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const choice = button.dataset.consent === 'accepted' ? 'accepted' : 'declined';
+      saveConsent(choice);
+      if (choice === 'accepted') enableAnalytics();
+      if (banner) banner.hidden = true;
+    });
+  });
+</script>

@@ -1,0 +1,28 @@
+---
+import Site from '../layouts/Site.astro';
+import { getSettings } from '../lib/settings';
+import { dictionary, localizeSettings } from '../lib/i18n';
+
+const locale = Astro.locals.locale;
+const t = dictionary(locale);
+const settings = localizeSettings(await getSettings(), locale);
+---
+
+<Site
+  title={t.notFound.metaTitle}
+  description={t.notFound.metaDescription}
+  settings={settings}
+>
+  <section class="mx-auto max-w-[1400px] px-5 pt-20 sm:px-8 sm:pt-28">
+    <p class="label text-clay">{t.notFound.metaTitle}</p>
+    <h1 class="display-xl mt-5 max-w-[18ch]" data-enter>{t.notFound.title}</h1>
+    <p class="mt-6 max-w-md text-base leading-relaxed text-ash">
+      {t.notFound.body}
+    </p>
+    <div class="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+      <a href="/" class="action">{t.notFound.home}</a>
+      <a href="/projects" class="quiet-link">{t.notFound.work}</a>
+      <a href="/contact" class="quiet-link">{t.notFound.contact}</a>
+    </div>
+  </section>
+</Site>

@@ -95,6 +95,173 @@ export const fr: Dictionary = {
     },
   },
 
+  cookies: {
+    title: 'Cookies et visites',
+    body:
+      'Le site retient votre choix de langue et compte les visites sans cookies pour savoir quelles pages sont lues. Rien n’est vendu ni utilisé pour la publicité.',
+    accept: 'Autoriser le comptage',
+    decline: 'Seulement le nécessaire',
+    policy: 'Lire la politique de confidentialité',
+  },
+
+  notFound: {
+    metaTitle: 'Page introuvable',
+    metaDescription: 'Cette page n’est pas ici.',
+    title: 'Cette page a changé de place.',
+    body:
+      'L’adresse est peut-être ancienne, ou la page a été renommée. Les projets et le studio sont à un clic.',
+    home: 'Revenir au début',
+    work: 'Voir les projets',
+    contact: 'Contacter le studio',
+  },
+
+  legal: {
+    privacyLink: 'Confidentialité',
+    termsLink: 'Conditions',
+    updated: 'Dernière mise à jour : 6 décembre 2026',
+    privacy: {
+      metaTitle: 'Politique de confidentialité',
+      metaDescription:
+        'Ce que ce site collecte, pourquoi il le conserve et comment le faire supprimer.',
+      title: 'Politique de confidentialité.',
+      intro:
+        'Ce site collecte le moins possible. Cette page explique ce qui est conservé, pourquoi, et comment le faire supprimer.',
+      sections: [
+        {
+          heading: 'Qui est responsable',
+          paragraphs: [
+            'Wynter Rosegold, studio d’architecture et d’intérieurs, est responsable des informations personnelles décrites ici. Écrivez à hello@wynterrosegold.com pour toute question sur cette page.',
+          ],
+        },
+        {
+          heading: 'Ce qui est collecté',
+          paragraphs: [
+            'Lorsque vous envoyez un brief : votre nom, votre adresse email et, si vous le souhaitez, votre numéro de téléphone, le lieu du projet, la surface approximative, la fourchette de budget, le délai souhaité et la description que vous rédigez. Les fichiers joints sont conservés avec le brief.',
+            'Lorsque vous naviguez : les pages demandées, le type de navigateur et une adresse IP raccourcie, conservés par l’hébergeur pour la sécurité et pour compter les visites. Ce comptage se fait sans cookies et ne construit aucun profil.',
+          ],
+        },
+        {
+          heading: 'À quoi cela sert',
+          paragraphs: [
+            'À lire et répondre à votre demande, à préparer une proposition si le projet se poursuit, à maintenir le site en état et sécurisé, et à savoir approximativement combien de personnes le lisent. Rien n’est vendu et rien ne sert à la publicité.',
+          ],
+        },
+        {
+          heading: 'Base du traitement',
+          paragraphs: [
+            'Votre demande est traitée parce que vous nous l’avez adressée et parce qu’y répondre relève de l’intérêt légitime du studio. Les journaux de sécurité reposent sur la même base. Rien d’autre n’est traité sans votre accord.',
+          ],
+        },
+        {
+          heading: 'Cookies et stockage local',
+          paragraphs: [
+            'Un cookie, wr_lang, retient si vous avez choisi l’anglais, l’espagnol ou le français. Votre réponse à l’avis relatif aux cookies est conservée dans le stockage local de ce navigateur, pas sur notre serveur. Le cookie de connexion du studio, wr_admin, n’existe que pour le compte du studio. Les visites sont comptées sans cookies.',
+          ],
+        },
+        {
+          heading: 'Qui d’autre le voit',
+          paragraphs: [
+            'Le site fonctionne sur Vercel, les briefs sont stockés dans une base Neon Postgres, les pièces jointes dans Vercel Blob, et les emails d’avertissement sont envoyés via Resend. Chacun agit sur les instructions du studio. Si vous poursuivez la conversation sur WhatsApp, ce message relève des conditions de WhatsApp.',
+          ],
+        },
+        {
+          heading: 'Durée de conservation',
+          paragraphs: [
+            'Les demandes sont conservées jusqu’à 24 mois après la dernière réponse, ou pendant la durée du projet et la période exigée ensuite. Les pièces jointes sont supprimées avec la demande. Les journaux de sécurité sont conservés peu de temps par l’hébergeur.',
+          ],
+        },
+        {
+          heading: 'Vos droits',
+          paragraphs: [
+            'Vous pouvez demander une copie de ce qui est conservé à votre sujet, sa rectification ou son effacement, limiter ou contester son usage, ou en demander la portabilité. Écrivez à hello@wynterrosegold.com : une réponse vous parviendra sous un mois. Vous pouvez aussi saisir l’autorité de protection des données de votre pays.',
+          ],
+        },
+        {
+          heading: 'Sécurité',
+          paragraphs: [
+            'Le site est servi en HTTPS. L’administration du studio est protégée par un mot de passe et une session signée, et l’accès à la base de données et au stockage des fichiers est limité au studio.',
+          ],
+        },
+        {
+          heading: 'Modifications',
+          paragraphs: [
+            'Si cette politique change, la date en tête de page change avec elle.',
+          ],
+        },
+      ],
+    },
+    terms: {
+      metaTitle: 'Conditions générales',
+      metaDescription:
+        'Les règles de publication de ce site et de réception des demandes.',
+      title: 'Conditions générales.',
+      intro:
+        'Les règles qui s’appliquent à la lecture de ce site et à l’envoi d’une demande de projet au studio.',
+      sections: [
+        {
+          heading: 'À propos de ces conditions',
+          paragraphs: [
+            'Ce site est publié par Wynter Rosegold. L’utiliser vaut acceptation de ces conditions. Si vous ne les acceptez pas, n’utilisez pas le site.',
+          ],
+        },
+        {
+          heading: 'Le site est informatif, non une offre',
+          paragraphs: [
+            'Les projets présentés constituent un portfolio. Rien ici n’est un devis, un prix, une garantie de disponibilité ni un conseil professionnel. Les projets passés ne garantissent pas qu’un projet similaire puisse être entrepris.',
+          ],
+        },
+        {
+          heading: 'Demandes et briefs',
+          paragraphs: [
+            'Envoyer un brief ne crée pas de contrat et n’engage ni l’une ni l’autre partie. Le numéro de référence confirme seulement la réception. Le studio peut refuser un projet et le dira. Les briefs sont traités comme confidentiels ; n’envoyez pas de documents que vous n’avez pas le droit de partager.',
+          ],
+        },
+        {
+          heading: 'Honoraires et missions',
+          paragraphs: [
+            'Le périmètre, les honoraires, les phases et les délais sont convenus dans une proposition écrite et un contrat signé. Aucun chiffre de ce site n’est un prix et aucun projet ne commence avant cet accord.',
+          ],
+        },
+        {
+          heading: 'Propriété intellectuelle',
+          paragraphs: [
+            'Le nom, les textes, les photographies, les plans et la mise en page de ce site appartiennent au studio ou à ceux qui les ont concédés en licence. Vous pouvez lire le site et partager des liens. Le reproduire ou utiliser ses images à des fins commerciales nécessite une autorisation écrite. Les photographies de maisons terminées sont publiées avec l’accord du client.',
+          ],
+        },
+        {
+          heading: 'Usage acceptable',
+          paragraphs: [
+            'N’essayez pas d’accéder à l’administration du studio, de moissonner le site au point de le dégrader, d’envoyer des contenus illicites ou trompeurs, ni de vous faire passer pour quelqu’un d’autre.',
+          ],
+        },
+        {
+          heading: 'Liens externes',
+          paragraphs: [
+            'Les liens vers Instagram, WhatsApp et les fournisseurs d’email mènent à des services soumis à leurs propres conditions et politiques de confidentialité.',
+          ],
+        },
+        {
+          heading: 'Responsabilité',
+          paragraphs: [
+            'Le site est fourni en l’état. Il peut être indisponible ou comporter une erreur, et le studio ne garantit pas qu’il soit toujours accessible. Dans la mesure permise par la loi, le studio n’est pas responsable des pertes indirectes résultant de l’usage du site. Rien ici ne limite la responsabilité en cas de fraude, de décès ou de dommage corporel, ni aucun droit que la loi ne permet pas de limiter.',
+          ],
+        },
+        {
+          heading: 'Confidentialité',
+          paragraphs: [
+            'Les informations personnelles sont traitées comme décrit dans la politique de confidentialité.',
+          ],
+        },
+        {
+          heading: 'Droit applicable et modifications',
+          paragraphs: [
+            'Ces conditions suivent le droit du lieu d’établissement du studio, dont les tribunaux sont compétents, sans priver le consommateur de la protection des règles impératives de son pays. Si les conditions changent, la date en tête de page change avec elles.',
+          ],
+        },
+      ],
+    },
+  },
+
   brief: {
     metaTitle: 'Démarrer un projet',
     metaDescription:
@@ -229,6 +396,7 @@ export const fr: Dictionary = {
 
   api: {
     badRequest: 'Cette demande n’a pas pu être lue.',
+    tooMany: 'Trop d’envois depuis cet appareil. Réessayez plus tard ou écrivez au studio.',
     check: 'Vérifiez le formulaire et réessayez.',
     notConnected: 'Le formulaire n’est pas encore connecté.',
     saveFailed:

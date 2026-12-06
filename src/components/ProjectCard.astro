@@ -26,7 +26,7 @@ const { title, location, year, discipline, summary, cover, coverAlt } = project;
         <picture class="block h-full w-full">
           <img
             src={cover}
-            alt={coverAlt}
+            alt={coverAlt || `${title}, ${location}`}
             width="1600"
             height="1189"
             loading="lazy"

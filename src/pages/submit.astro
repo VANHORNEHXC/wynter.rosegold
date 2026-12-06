@@ -44,6 +44,11 @@ const briefCopy = {
       </div>
 
       <form id="brief" class="brief-card brief-form" method="post" action="/api/submit" enctype="multipart/form-data" data-wa={whatsappNumber || undefined} hidden={Boolean(sentRef)}>
+        <input type="hidden" name="startedAt" value={Date.now()} />
+        <div class="brief-honeypot" aria-hidden="true">
+          <label for="website">Website</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
         <h1 class="sr-only">{t.brief.start}</h1>
         <div class="brief-progress" aria-label="Form progress">
           <span>{t.brief.start}</span>
@@ -338,6 +343,7 @@ const briefCopy = {
         projectType: String(data.get('projectType') ?? ''), location: String(data.get('location') ?? ''),
         areaSqft: areaRaw ? Number(areaRaw) : undefined, budgetBand: String(data.get('budgetBand') ?? '') || undefined,
         timeline: String(data.get('timeline') ?? '') || undefined, message: String(data.get('message') ?? ''), files: uploaded,
+        website: String(data.get('website') ?? ''), startedAt: Number(data.get('startedAt') ?? 0),
       };
       const response = await fetch('/api/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
       const result = (await response.json()) as { ref?: string; error?: string; fields?: Record<string, string> };

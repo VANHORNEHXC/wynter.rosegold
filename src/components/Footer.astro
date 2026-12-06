@@ -83,6 +83,16 @@ const showHours = Boolean(settings.hours) && settings.hours !== 'Monday to Frida
       class="mx-auto flex max-w-[1400px] flex-col gap-2 px-5 py-6 text-sm text-bone/70 sm:flex-row sm:items-center sm:justify-between sm:px-8"
     >
       <p>&copy; {year} {settings.name}</p>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+        <a
+          class="inline-flex min-h-11 items-center transition-colors hover:text-bone"
+          href="/privacy">{t.legal.privacyLink}</a
+        >
+        <a
+          class="inline-flex min-h-11 items-center transition-colors hover:text-bone"
+          href="/terms">{t.legal.termsLink}</a
+        >
+      </div>
       <p>{t.footer.credit}</p>
     </div>
   </div>

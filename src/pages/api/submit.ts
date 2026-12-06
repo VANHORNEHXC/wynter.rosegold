@@ -7,6 +7,7 @@ import {
 import { getDb } from '../../lib/db';
 import { dictionary, isLocale } from '../../lib/i18n';
 import { newRef } from '../../lib/ref';
+import { rateLimited } from '../../lib/rate-limit';
 import { projectFiles, projects } from '../../lib/schema';
 import {
   fieldErrors,
@@ -113,6 +114,23 @@ export const POST: APIRoute = async ({ request }) => {
   const rawRecord = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const locale = isLocale(rawRecord.locale) ? rawRecord.locale : 'en';
   const copy = dictionary(locale);
+
+  // Spam: a hidden field no person fills, and a form sent faster than anyone
+  // could read it. Both answer like a normal failure, so a bot learns nothing.
+  const honeypot = typeof rawRecord.website === 'string' ? rawRecord.website.trim() : '';
+  const startedAt = Number(rawRecord.startedAt);
+  const tooFast =
+    Number.isFinite(startedAt) && startedAt > 0 && Date.now() - startedAt < 2500;
+  if (honeypot || tooFast) {
+    return json({ error: copy.api.check }, 422);
+  }
+
+  const forwarded = request.headers.get('x-forwarded-for') ?? '';
+  const clientKey =
+    forwarded.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown';
+  if (rateLimited(clientKey)) {
+    return json({ error: copy.api.tooMany }, 429);
+  }
 
   const parsed = submissionSchema.safeParse(raw);
 

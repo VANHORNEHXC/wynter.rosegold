@@ -1,0 +1,16 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { getSettings } from '../lib/settings';
+import { dictionary, localizeSettings } from '../lib/i18n';
+
+const locale = Astro.locals.locale;
+const t = dictionary(locale);
+const settings = localizeSettings(await getSettings(), locale);
+---
+
+<LegalPage
+  copy={t.legal.terms}
+  legal={t.legal}
+  settings={settings}
+  current="terms"
+/>

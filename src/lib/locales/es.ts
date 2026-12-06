@@ -96,6 +96,173 @@ export const es: Dictionary = {
     },
   },
 
+  cookies: {
+    title: 'Cookies y visitas',
+    body:
+      'El sitio guarda tu elección de idioma y cuenta las visitas sin cookies para saber qué páginas se leen. Nada se vende ni se usa para publicidad.',
+    accept: 'Permitir el recuento',
+    decline: 'Solo lo necesario',
+    policy: 'Leer la política de privacidad',
+  },
+
+  notFound: {
+    metaTitle: 'Página no encontrada',
+    metaDescription: 'Esa página no está aquí.',
+    title: 'Esta página ya no está.',
+    body:
+      'Puede que la dirección sea antigua o que la página haya cambiado de nombre. Los proyectos y el estudio están a un clic.',
+    home: 'Volver al inicio',
+    work: 'Ver los proyectos',
+    contact: 'Contactar con el estudio',
+  },
+
+  legal: {
+    privacyLink: 'Privacidad',
+    termsLink: 'Condiciones',
+    updated: 'Última actualización: 6 de diciembre de 2026',
+    privacy: {
+      metaTitle: 'Política de privacidad',
+      metaDescription:
+        'Qué recoge este sitio, por qué se conserva y cómo pedir que se elimine.',
+      title: 'Política de privacidad.',
+      intro:
+        'Este sitio recoge lo mínimo posible. Esta página explica qué se guarda, para qué y cómo pedir que se elimine.',
+      sections: [
+        {
+          heading: 'Quién es responsable',
+          paragraphs: [
+            'Wynter Rosegold, estudio de arquitectura e interiores, es responsable de la información personal descrita aquí. Para cualquier cuestión sobre esta página, escribe a hello@wynterrosegold.com.',
+          ],
+        },
+        {
+          heading: 'Qué se recoge',
+          paragraphs: [
+            'Cuando envías un brief de proyecto: tu nombre, tu correo y, si lo eliges, tu teléfono, la ubicación del proyecto, la superficie aproximada, el rango de presupuesto, el plazo preferido y la descripción que escribes. Los archivos que adjuntas se guardan junto al brief.',
+            'Cuando navegas: las páginas solicitadas, el tipo de navegador y una dirección IP acortada, que el proveedor de alojamiento conserva por seguridad y para contar visitas. El recuento no usa cookies y no crea un perfil tuyo.',
+          ],
+        },
+        {
+          heading: 'Para qué se usa',
+          paragraphs: [
+            'Para leer y responder tu consulta, para preparar una propuesta si el proyecto sigue adelante, para mantener el sitio funcionando y seguro y para saber aproximadamente cuánta gente lo lee. Nada se vende ni se usa para publicidad.',
+          ],
+        },
+        {
+          heading: 'Base del tratamiento',
+          paragraphs: [
+            'Tu consulta se atiende porque nos la has pedido y porque responderla es de interés legítimo del estudio. Los registros de seguridad se apoyan en la misma base. Nada más se trata sin tu consentimiento.',
+          ],
+        },
+        {
+          heading: 'Cookies y almacenamiento del navegador',
+          paragraphs: [
+            'Una cookie, wr_lang, recuerda si elegiste inglés, español o francés. Tu respuesta al aviso de cookies se guarda en el almacenamiento local de este navegador, no en nuestro servidor. La cookie de acceso del estudio, wr_admin, solo existe para la cuenta del propio estudio. Las visitas se cuentan sin cookies.',
+          ],
+        },
+        {
+          heading: 'Quién más lo ve',
+          paragraphs: [
+            'El sitio funciona en Vercel, los briefs se guardan en una base de datos Neon Postgres, los adjuntos en Vercel Blob y los correos de aviso se envían con Resend. Todos actúan siguiendo las instrucciones del estudio. Si decides continuar la conversación por WhatsApp, ese mensaje se rige por las condiciones de WhatsApp.',
+          ],
+        },
+        {
+          heading: 'Cuánto tiempo se conserva',
+          paragraphs: [
+            'Las consultas se conservan hasta 24 meses después de la última respuesta, o durante el proyecto y el plazo exigido después. Los adjuntos se eliminan con la consulta. Los registros de seguridad se conservan durante un periodo corto por el proveedor de alojamiento.',
+          ],
+        },
+        {
+          heading: 'Tus derechos',
+          paragraphs: [
+            'Puedes pedir una copia de lo que se guarda sobre ti, su corrección o supresión, limitar u oponerte a su uso o solicitar su portabilidad. Escribe a hello@wynterrosegold.com y tendrás respuesta en un mes. También puedes reclamar ante la autoridad de protección de datos de tu país.',
+          ],
+        },
+        {
+          heading: 'Seguridad',
+          paragraphs: [
+            'El sitio se sirve por HTTPS. El administrador del estudio está protegido por contraseña y una sesión firmada, y el acceso a la base de datos y al almacenamiento de archivos está limitado al estudio.',
+          ],
+        },
+        {
+          heading: 'Cambios',
+          paragraphs: [
+            'Si esta política cambia, la fecha del encabezado cambia con ella.',
+          ],
+        },
+      ],
+    },
+    terms: {
+      metaTitle: 'Términos y condiciones',
+      metaDescription:
+        'Las bases con las que se publica este sitio y se reciben consultas.',
+      title: 'Términos y condiciones.',
+      intro:
+        'Las reglas que se aplican al leer este sitio y al enviar una consulta de proyecto al estudio.',
+      sections: [
+        {
+          heading: 'Sobre estas condiciones',
+          paragraphs: [
+            'Este sitio lo publica Wynter Rosegold. Usarlo supone aceptar estas condiciones. Si no las aceptas, no uses el sitio.',
+          ],
+        },
+        {
+          heading: 'Información, no una oferta',
+          paragraphs: [
+            'Los proyectos mostrados son un portafolio. Nada de lo aquí publicado es una cotización, un precio, una garantía de disponibilidad ni asesoramiento profesional. El trabajo pasado no promete que pueda asumirse un proyecto similar.',
+          ],
+        },
+        {
+          heading: 'Consultas y briefs',
+          paragraphs: [
+            'Enviar un brief no crea un contrato ni compromete a ninguna de las partes. El número de referencia solo confirma que el brief ha llegado. El estudio puede rechazar un proyecto y lo dirá. Los briefs se tratan como confidenciales; no envíes material que no tengas derecho a compartir.',
+          ],
+        },
+        {
+          heading: 'Honorarios y encargos',
+          paragraphs: [
+            'El alcance, los honorarios, las fases y los plazos se acuerdan en una propuesta escrita y un contrato firmado. Ninguna cifra de este sitio es un precio y ningún proyecto empieza antes de ese acuerdo.',
+          ],
+        },
+        {
+          heading: 'Propiedad intelectual',
+          paragraphs: [
+            'El nombre, los textos, las fotografías, los planos y el diseño de este sitio pertenecen al estudio o a quienes los licenciaron. Puedes leer el sitio y compartir enlaces. Reproducirlo o usar sus imágenes comercialmente requiere permiso escrito. Las fotografías de viviendas terminadas se publican con el acuerdo del cliente.',
+          ],
+        },
+        {
+          heading: 'Uso aceptable',
+          paragraphs: [
+            'No intentes acceder al administrador del estudio, extraer el sitio de forma automatizada hasta degradarlo, enviar material ilícito o engañoso ni hacerte pasar por otra persona.',
+          ],
+        },
+        {
+          heading: 'Servicios de terceros',
+          paragraphs: [
+            'Los enlaces a Instagram, WhatsApp y proveedores de correo llevan a servicios con sus propias condiciones y políticas de privacidad.',
+          ],
+        },
+        {
+          heading: 'Responsabilidad',
+          paragraphs: [
+            'El sitio se ofrece tal cual. Puede no estar disponible o contener un error, y el estudio no promete que siempre sea accesible. En la medida que la ley permita, el estudio no responde de daños indirectos derivados del uso del sitio. Nada de esto limita la responsabilidad por fraude, por muerte o daños personales, ni ningún derecho que la ley no permita limitar.',
+          ],
+        },
+        {
+          heading: 'Privacidad',
+          paragraphs: [
+            'La información personal se trata como se describe en la política de privacidad.',
+          ],
+        },
+        {
+          heading: 'Ley aplicable y cambios',
+          paragraphs: [
+            'Estas condiciones se rigen por la ley del lugar donde el estudio tiene su establecimiento, cuyos tribunales son competentes, sin privarte de la protección de las normas imperativas de tu país. Si las condiciones cambian, la fecha del encabezado cambia con ellas.',
+          ],
+        },
+      ],
+    },
+  },
+
   brief: {
     metaTitle: 'Iniciar un proyecto',
     metaDescription: 'Cuéntale a Wynter Rosegold tu proyecto, paso a paso.',
@@ -228,6 +395,7 @@ export const es: Dictionary = {
 
   api: {
     badRequest: 'No se ha podido leer el envío.',
+    tooMany: 'Demasiados envíos desde este dispositivo. Inténtalo más tarde o escribe al estudio.',
     check: 'Revisa el formulario e inténtalo de nuevo.',
     notConnected: 'El formulario aún no está conectado.',
     saveFailed: 'Algo ha fallado al guardar. Escribe al estudio, por favor.',

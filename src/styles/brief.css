@@ -487,3 +487,12 @@
   .brief-field input:not([type='file']),
   .brief-field textarea { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* Spam trap: present for bots, out of sight and out of reach for people. */
+.brief-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

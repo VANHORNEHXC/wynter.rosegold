@@ -17,6 +17,16 @@ import {
  */
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
+
+  // Vercel terminates TLS, but a request that still arrives as http (an old
+  // link, a custom domain being set up) is sent to the https address first.
+  const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(context.url.hostname);
+  if (context.url.protocol === 'http:' && !isLocal) {
+    const secure = new URL(context.url);
+    secure.protocol = 'https:';
+    return context.redirect(secure.href, 301);
+  }
+
   const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/');
   const isAdminApi = pathname.startsWith('/api/admin/');
 
@@ -46,9 +56,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const pagePath = pathname.replace(/\/+$/, '') || '/';
     if (
       pagePath === '/' || pagePath === '/projects' || pagePath.startsWith('/projects/') ||
-      pagePath === '/contact' || pagePath === '/submit'
+      pagePath === '/contact' || pagePath === '/submit' ||
+      pagePath === '/privacy' || pagePath === '/terms'
     ) {
       response.headers.set('cache-control', 'no-store');
+    }
+    // Static assets are covered by vercel.json; these cover rendered pages.
+    response.headers.set('x-content-type-options', 'nosniff');
+    response.headers.set('x-frame-options', 'DENY');
+    response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+    response.headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
+    if (context.url.protocol === 'https:') {
+      response.headers.set('strict-transport-security', 'max-age=31536000; includeSubDomains');
     }
     return response;
   }

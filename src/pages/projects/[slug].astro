@@ -16,7 +16,12 @@ const project = projects[projectIndex];
 if (!project) {
   const redirect = await getProjectRedirect(Astro.params.slug ?? '');
   if (redirect) return Astro.redirect(`/projects/${redirect}`, 301);
-  return new Response('Project not found.', { status: 404 });
+  // An address that no longer belongs to a project gets the site's own 404.
+  const notFound = await Astro.rewrite('/404');
+  return new Response(notFound.body, {
+    status: 404,
+    headers: notFound.headers,
+  });
 }
 const next = projects.length > 1 ? projects[(projectIndex + 1) % projects.length] : null;
 const { title, location, year, discipline, summary, cover, coverAlt, gallery } =
@@ -48,7 +53,7 @@ const body = marked.parse(project.body, { async: false }) as string;
           <picture class="block">
             <img
               src={cover}
-              alt={coverAlt}
+              alt={coverAlt || `${title}, ${location}`}
               width="1600"
               height="1189"
               fetchpriority="high"

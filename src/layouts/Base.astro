@@ -1,10 +1,10 @@
 ---
-import Analytics from '@vercel/analytics/astro';
 import '../styles/global.css';
 import { site } from '../lib/site';
 import type { StudioSettings } from '../lib/settings';
 import { defaultLocale, dictionary } from '../lib/i18n';
 import { normalizeHex, paletteStyle } from '../lib/theme';
+import CookieConsent from '../components/CookieConsent.astro';
 
 interface Props {
   title?: string;
@@ -21,7 +21,11 @@ const pageTitle = title
 const metaDescription = description ?? settings.description;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const heroImage = settings.homeHeroImage;
-const ogImage = heroImage ? new URL(heroImage, Astro.site) : null;
+const ogImage = new URL(heroImage || '/images/og-default.jpg', Astro.site);
+const ogImageIsHero = Boolean(heroImage);
+const ogImageAlt = ogImageIsHero
+  ? settings.homeHeroAlt || settings.name
+  : `${settings.name} — ${settings.tagline}`;
 const ogLocale = locale === 'es' ? 'es_ES' : locale === 'fr' ? 'fr_FR' : 'en_GB';
 const isAdmin = Astro.url.pathname.startsWith('/admin');
 // The saved palette applies to the public site. The admin keeps the original
@@ -39,13 +43,28 @@ const themeColor = normalizeHex(settings.colorBone) ?? '#f3efe6';
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content={themeColor} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={metaDescription} />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={settings.name} />
+    <meta property="og:url" content={canonical.href} />
     <meta property="og:locale" content={ogLocale} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta property="og:image" content={ogImage.href} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {
+      !ogImageIsHero && (
+        <>
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+        </>
+      )
+    }
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={ogImage.href} />
   </head>
   <body class="flex min-h-screen flex-col bg-bone text-ink antialiased">
     <a
@@ -59,6 +78,6 @@ const themeColor = normalizeHex(settings.colorBone) ?? '#f3efe6';
       <slot />
     </main>
     <slot name="footer" />
-    {!isAdmin && <Analytics />}
+    {!isAdmin && <CookieConsent />}
   </body>
 </html>

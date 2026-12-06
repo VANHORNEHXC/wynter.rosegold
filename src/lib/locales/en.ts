@@ -118,6 +118,173 @@ export const en = {
     },
   },
 
+  cookies: {
+    title: 'Cookies and visits',
+    body:
+      'The site stores your language choice, and counts visits without cookies to see which pages are read. Nothing is sold or used for advertising.',
+    accept: 'Allow visit counting',
+    decline: 'Only what is needed',
+    policy: 'Read the privacy policy',
+  },
+
+  notFound: {
+    metaTitle: 'Page not found',
+    metaDescription: 'That page is not here.',
+    title: 'This page has moved on.',
+    body:
+      'The address may be old, or the page may have been renamed. The work and the studio are both a click away.',
+    home: 'Back to the start',
+    work: 'See the work',
+    contact: 'Contact the studio',
+  },
+
+  legal: {
+    privacyLink: 'Privacy',
+    termsLink: 'Terms',
+    updated: 'Last updated 6 December 2026',
+    privacy: {
+      metaTitle: 'Privacy policy',
+      metaDescription:
+        'What this site collects, why it is kept, and how to have it removed.',
+      title: 'Privacy policy.',
+      intro:
+        'This site collects as little as it can. This page says what is kept, why, and how to have it removed.',
+      sections: [
+        {
+          heading: 'Who is responsible',
+          paragraphs: [
+            'Wynter Rosegold, an architecture and interiors studio, is responsible for the personal information described here. Write to hello@wynterrosegold.com for anything on this page.',
+          ],
+        },
+        {
+          heading: 'What is collected',
+          paragraphs: [
+            'When you send a project brief: your name, email address, and, if you choose, your phone number, the project location, approximate area, budget range, preferred timeline and the description you write. Files you attach are stored with the brief.',
+            'When you browse: the pages requested, the browser type and a shortened IP address, kept by the hosting provider for security and to count visits. The counting is cookieless and does not build a profile of you.',
+          ],
+        },
+        {
+          heading: 'Why it is used',
+          paragraphs: [
+            'To read and answer your enquiry, to prepare a proposal if the project goes ahead, to keep the site working and secure, and to know roughly how many people read it. Nothing is sold, and nothing is used for advertising.',
+          ],
+        },
+        {
+          heading: 'The basis for processing',
+          paragraphs: [
+            'Your enquiry is handled because you asked us to, and because answering it is in the studio’s legitimate interest. Security records rest on the same basis. Nothing else is processed without your agreement.',
+          ],
+        },
+        {
+          heading: 'Cookies and browser storage',
+          paragraphs: [
+            'One cookie, wr_lang, remembers whether you chose English, Spanish or French. Your answer to the cookie notice is kept in this browser’s local storage, not on our server. The studio sign-in cookie, wr_admin, exists only for the studio’s own account. Visits are counted without cookies.',
+          ],
+        },
+        {
+          heading: 'Who else sees it',
+          paragraphs: [
+            'The site runs on Vercel, briefs are stored in a Neon Postgres database, attachments in Vercel Blob, and notification emails are sent through Resend. Each of them acts on the studio’s instructions. If you choose to continue a conversation on WhatsApp, that message is handled under WhatsApp’s own terms.',
+          ],
+        },
+        {
+          heading: 'How long it is kept',
+          paragraphs: [
+            'Enquiries are kept for up to 24 months after the last reply, or for the length of a project and the period required afterwards. Attachments are deleted with the enquiry. Security records are kept for a short period by the hosting provider.',
+          ],
+        },
+        {
+          heading: 'Your rights',
+          paragraphs: [
+            'You can ask for a copy of what is held about you, have it corrected or deleted, restrict or object to its use, or ask for it in a portable format. Write to hello@wynterrosegold.com and you will have an answer within one month. You may also complain to the data protection authority where you live.',
+          ],
+        },
+        {
+          heading: 'Security',
+          paragraphs: [
+            'The site is served over HTTPS. The studio admin is protected by a password and a signed session, and access to the database and file storage is limited to the studio.',
+          ],
+        },
+        {
+          heading: 'Changes',
+          paragraphs: [
+            'If this policy changes, the date at the top of the page changes with it.',
+          ],
+        },
+      ],
+    },
+    terms: {
+      metaTitle: 'Terms and conditions',
+      metaDescription:
+        'The basis on which this site is published and enquiries are received.',
+      title: 'Terms and conditions.',
+      intro:
+        'The rules that apply to reading this site and to sending the studio a project enquiry.',
+      sections: [
+        {
+          heading: 'About these terms',
+          paragraphs: [
+            'This site is published by Wynter Rosegold. Using it means accepting these terms. If you do not accept them, please do not use the site.',
+          ],
+        },
+        {
+          heading: 'Information, not an offer',
+          paragraphs: [
+            'The projects shown are a portfolio. Nothing here is a quotation, a price, a guarantee of availability or professional advice. Past work does not promise that a similar project can be undertaken.',
+          ],
+        },
+        {
+          heading: 'Enquiries and briefs',
+          paragraphs: [
+            'Sending a brief does not create a contract and does not commit either side. The reference number only confirms that the brief arrived. The studio may decline a project, and will say so. Briefs are treated as confidential; do not send material you have no right to share.',
+          ],
+        },
+        {
+          heading: 'Fees and appointments',
+          paragraphs: [
+            'Scope, fees, stages and timing are agreed in a written proposal and a signed agreement. No figure on this site is a price, and no project begins before that agreement.',
+          ],
+        },
+        {
+          heading: 'Intellectual property',
+          paragraphs: [
+            'The name, text, photographs, drawings and layout of this site belong to the studio or to those who licensed them. You may read the site and share links to it. Reproducing it, or using its images commercially, needs written permission. Photographs of completed homes are published with the client’s agreement.',
+          ],
+        },
+        {
+          heading: 'Acceptable use',
+          paragraphs: [
+            'Do not attempt to reach the studio admin, scrape the site in a way that degrades it, submit unlawful or misleading material, or impersonate someone else.',
+          ],
+        },
+        {
+          heading: 'Third-party services',
+          paragraphs: [
+            'Links to Instagram, WhatsApp and email providers lead to services with their own terms and privacy policies.',
+          ],
+        },
+        {
+          heading: 'Liability',
+          paragraphs: [
+            'The site is provided as it is. It may be unavailable or contain an error, and the studio does not promise that it will always be reachable. To the extent the law allows, the studio is not liable for indirect loss arising from use of the site. Nothing here limits liability for fraud, for death or personal injury, or any right the law does not allow to be limited.',
+          ],
+        },
+        {
+          heading: 'Privacy',
+          paragraphs: [
+            'Personal information is handled as described in the privacy policy.',
+          ],
+        },
+        {
+          heading: 'Governing law and changes',
+          paragraphs: [
+            'These terms follow the law of the studio’s place of establishment, and its courts have jurisdiction, without removing the protection of mandatory rules where you live. If the terms change, the date at the top of the page changes with them.',
+          ],
+        },
+      ],
+    },
+  },
+
   brief: {
     metaTitle: 'Start a project',
     metaDescription:
@@ -251,6 +418,8 @@ export const en = {
 
   api: {
     badRequest: 'That submission could not be read.',
+    tooMany:
+      'Too many messages from this device. Please try again later, or email the studio.',
     check: 'Please check the form and try again.',
     notConnected: 'The intake is not connected yet.',
     saveFailed: 'Something went wrong saving that. Please email instead.',
