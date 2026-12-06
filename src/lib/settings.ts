@@ -7,7 +7,31 @@ import { normalizeHex, palette } from './theme';
 
 const paletteKeys = new Set<string>(palette.map((token) => token.setting));
 
+export const translationLocales = ['es', 'fr'] as const;
+export type TranslationLocale = (typeof translationLocales)[number];
+export const translatableSettings = [
+  'tagline',
+  'description',
+  'homeHeadline',
+  'homeIntro',
+  'homeStudioHeadline',
+  'homeStudioBody',
+  'serviceArchitectureTitle',
+  'serviceArchitectureBody',
+  'serviceInteriorsTitle',
+  'serviceInteriorsBody',
+  'serviceDeliveryTitle',
+  'serviceDeliveryBody',
+] as const;
+export type TranslatableSetting = (typeof translatableSettings)[number];
+export type SettingTranslations = Record<TranslationLocale, Partial<Record<TranslatableSetting, string>>>;
+
+export function translationStorageKey(locale: TranslationLocale, key: TranslatableSetting): string {
+  return `translation:${locale}:${key}`;
+}
+
 export type StudioSettings = {
+  translations: SettingTranslations;
   name: string;
   tagline: string;
   description: string;
@@ -101,7 +125,10 @@ export const editableSettings = [
 
 export type EditableSetting = (typeof editableSettings)[number];
 
-export const defaultSettings: StudioSettings = { ...site };
+export const defaultSettings: StudioSettings = {
+  ...site,
+  translations: { es: {}, fr: {} },
+};
 
 export function phoneHrefFor(phone: string): string {
   const cleaned = phone.replace(/[^\d+]/g, '');
@@ -121,10 +148,21 @@ export async function getSettings(): Promise<StudioSettings> {
     const rows = await db.select().from(siteSettings);
     if (rows.length === 0) return defaultSettings;
 
-    const merged: StudioSettings = { ...defaultSettings };
+    const merged: StudioSettings = {
+      ...defaultSettings,
+      translations: { es: {}, fr: {} },
+    };
     for (const row of rows) {
-      if (row.key in merged) {
-        merged[row.key as keyof StudioSettings] = isSampleImage(row.value) ? '' : row.value;
+      const [prefix, locale, key] = row.key.split(':');
+      if (
+        prefix === 'translation' &&
+        (locale === 'es' || locale === 'fr') &&
+        translatableSettings.includes(key as TranslatableSetting)
+      ) {
+        merged.translations[locale][key as TranslatableSetting] = row.value;
+      } else if (Object.hasOwn(site, row.key)) {
+        merged[row.key as Exclude<keyof StudioSettings, 'translations'>] =
+          isSampleImage(row.value) ? '' : row.value;
       }
     }
     const retired = new Set(rows.filter((row) => isSampleImage(row.value)).map((row) => row.key));
@@ -149,6 +187,7 @@ export async function getSettings(): Promise<StudioSettings> {
 
 export async function saveSettings(
   input: Partial<Record<EditableSetting, string>>,
+  translations: Partial<SettingTranslations> = {},
 ): Promise<void> {
   const db = getDb();
   if (!db) throw new Error('No database configured.');
@@ -162,6 +201,15 @@ export async function saveSettings(
       const next = paletteKeys.has(key) ? normalizeHex(trimmed) ?? '' : trimmed;
       return { key, value: next };
     });
+
+  for (const locale of translationLocales) {
+    for (const key of translatableSettings) {
+      const value = translations[locale]?.[key];
+      if (typeof value === 'string') {
+        rows.push({ key: translationStorageKey(locale, key), value: value.trim() });
+      }
+    }
+  }
 
   if (rows.length === 0) return;
 

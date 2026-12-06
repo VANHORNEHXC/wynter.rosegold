@@ -1,4 +1,4 @@
-import type { StudioSettings } from './settings';
+import { defaultSettings, translatableSettings, type StudioSettings } from './settings';
 import { en, type Dictionary } from './locales/en';
 import { es } from './locales/es';
 import { fr } from './locales/fr';
@@ -28,16 +28,23 @@ export function dictionary(locale: Locale): Dictionary {
 }
 
 /**
- * The studio writes its copy in English. When a visitor picks another
- * language, the shipped translations of that copy replace the saved values.
- * Photographs, contact details and project texts are left as authored.
+ * A saved translation wins. If the English copy was edited but no translation
+ * was supplied, show that current edit instead of obsolete shipped copy.
+ * Unedited copy keeps its shipped Spanish or French translation.
  */
 export function localizeSettings(
   settings: StudioSettings,
   locale: Locale,
 ): StudioSettings {
-  if (locale === defaultLocale) return settings;
-  return { ...settings, ...dictionary(locale).settings };
+  if (locale === 'en') return settings;
+  const localized = { ...settings };
+  const shipped = dictionary(locale).settings;
+  for (const key of translatableSettings) {
+    const translated = settings.translations[locale]?.[key]?.trim();
+    localized[key] = translated ||
+      (settings[key] === defaultSettings[key] ? shipped[key] : settings[key]);
+  }
+  return localized;
 }
 
 type OptionGroup = 'projectTypes' | 'budgets' | 'timelines';

@@ -9,7 +9,17 @@ import {
   BLOB_READ_WRITE_TOKEN,
 } from 'astro:env/server';
 import { SESSION_COOKIE, readSession } from '../../lib/auth';
-import { editableSettings, getSettings, phoneHrefFor, saveSettings } from '../../lib/settings';
+import {
+  editableSettings,
+  getSettings,
+  phoneHrefFor,
+  saveSettings,
+  translatableSettings,
+  translationLocales,
+  translationStorageKey,
+  type SettingTranslations,
+  type TranslatableSetting,
+} from '../../lib/settings';
 import { whatsappEnabled } from '../../lib/whatsapp';
 import AdminMediaField from '../../components/AdminMediaField.astro';
 import AdminTextField from '../../components/AdminTextField.astro';
@@ -20,22 +30,35 @@ const admin = readSession(Astro.cookies.get(SESSION_COOKIE)?.value);
 if (!admin) return Astro.redirect('/admin');
 
 let submittedInput: Record<string, string> | null = null;
+let submittedTranslations: SettingTranslations | null = null;
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const input: Record<string, string> = {};
   for (const key of editableSettings) input[key] = String(form.get(key) ?? '');
   input.phoneHref = phoneHrefFor(input.phone ?? '');
+  const translations: SettingTranslations = { es: {}, fr: {} };
+  for (const locale of translationLocales) {
+    for (const key of translatableSettings) {
+      translations[locale][key] = String(form.get(translationStorageKey(locale, key)) ?? '');
+    }
+  }
 
   try {
-    await saveSettings(input);
+    await saveSettings(input, translations);
     return Astro.redirect('/admin/settings?saved=1');
   } catch (error) {
     console.error('[admin] settings save failed', error);
     submittedInput = input;
+    submittedTranslations = translations;
   }
 }
 
-const settings = { ...await getSettings(), ...submittedInput };
+const savedSettings = await getSettings();
+const settings = {
+  ...savedSettings,
+  ...submittedInput,
+  translations: submittedTranslations ?? savedSettings.translations,
+};
 const saved = Astro.url.searchParams.get('saved');
 const error = submittedInput !== null;
 const sections = [
@@ -45,7 +68,22 @@ const sections = [
   { id: 'contact', label: 'Contact', detail: 'How clients reach you' },
   { id: 'palette', label: 'Colour palette', detail: 'The colours used across the site' },
   { id: 'identity', label: 'Site identity', detail: 'Name and search description' },
+  { id: 'translations', label: 'Languages', detail: 'Spanish and French website copy' },
 ];
+const translationLabels: Record<TranslatableSetting, { label: string; rows?: number }> = {
+  tagline: { label: 'Short description' },
+  description: { label: 'Search result summary', rows: 3 },
+  homeHeadline: { label: 'Home headline', rows: 2 },
+  homeIntro: { label: 'Home introduction', rows: 3 },
+  homeStudioHeadline: { label: 'Studio headline' },
+  homeStudioBody: { label: 'Studio introduction', rows: 6 },
+  serviceArchitectureTitle: { label: 'Architecture title' },
+  serviceArchitectureBody: { label: 'Architecture description', rows: 3 },
+  serviceInteriorsTitle: { label: 'Interiors title' },
+  serviceInteriorsBody: { label: 'Interiors description', rows: 3 },
+  serviceDeliveryTitle: { label: 'Delivery title' },
+  serviceDeliveryBody: { label: 'Delivery description', rows: 3 },
+};
 const services = [
   {
     heading: 'Architecture',
@@ -231,6 +269,32 @@ const integrations = [
           <AdminTextField name="name" label="Studio name" value={settings.name} />
           <AdminTextField name="tagline" label="Short description" value={settings.tagline} />
           <AdminTextField name="description" label="Search result summary" value={settings.description} rows={3} hint="A sentence or two describing the studio. Search engines may show it under your site name." />
+        </div>
+      </section>
+
+      <section id="translations" class="scroll-mt-24 border-t border-ink/15 pt-7" aria-labelledby="translations-heading">
+        <div class="mb-7">
+          <h2 id="translations-heading" class="display-md">Languages</h2>
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ash">Your English edits appear in every language until you write a Spanish or French version. Existing built-in translations remain for text you have not changed.</p>
+        </div>
+        <div class="space-y-4">
+          {translationLocales.map((locale) => (
+            <details class="rounded-sm border border-ink/15 bg-paper p-5 sm:p-6">
+              <summary class="cursor-pointer text-lg font-medium text-ink">{locale === 'es' ? 'Español' : 'Français'}</summary>
+              <p class="mt-4 text-sm leading-relaxed text-ash">Leave a field blank to use the latest English text. Text you have not edited keeps its built-in translation.</p>
+              <div class="mt-6 grid gap-6 border-t border-ink/10 pt-6 sm:grid-cols-2">
+                {translatableSettings.map((key) => (
+                  <AdminTextField
+                    name={translationStorageKey(locale, key)}
+                    label={translationLabels[key].label}
+                    value={settings.translations[locale][key] ?? ''}
+                    rows={translationLabels[key].rows}
+                    hint={`English: ${settings[key]}`}
+                  />
+                ))}
+              </div>
+            </details>
+          ))}
         </div>
       </section>
 
