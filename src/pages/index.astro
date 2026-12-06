@@ -3,11 +3,14 @@ import Site from '../layouts/Site.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { getProjects } from '../lib/projects';
 import { getSettings } from '../lib/settings';
+import { dictionary, localizeSettings } from '../lib/i18n';
 import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
 import { services } from '../lib/services';
 
+const locale = Astro.locals.locale;
+const t = dictionary(locale);
 const projects = await getProjects();
-const settings = await getSettings();
+const settings = localizeSettings(await getSettings(), locale);
 const serviceText = [
   { title: settings.serviceArchitectureTitle, body: settings.serviceArchitectureBody },
   { title: settings.serviceInteriorsTitle, body: settings.serviceInteriorsBody },
@@ -33,8 +36,8 @@ const hasHeroMedia = Boolean(settings.homeHeroImage || settings.homeHeroVideo);
             {settings.homeIntro}
           </p>
           <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <a href="/submit" class="action">Start a project</a>
-            <a href="/projects" class="quiet-link">See the work</a>
+            <a href="/submit" class="action">{t.home.start}</a>
+            <a href="/projects" class="quiet-link">{t.home.seeWork}</a>
             {
               whatsappEnabled && (
                 <a
@@ -96,8 +99,8 @@ const hasHeroMedia = Boolean(settings.homeHeroImage || settings.homeHeroVideo);
     <div
       class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 border-b border-ink/10 pb-4"
     >
-      <h2 class="display-lg">Selected work</h2>
-      <a href="/projects" class="quiet-link">All projects</a>
+      <h2 class="display-lg">{t.home.selectedWork}</h2>
+      <a href="/projects" class="quiet-link">{t.home.allProjects}</a>
     </div>
 
     <div class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -150,7 +153,7 @@ const hasHeroMedia = Boolean(settings.homeHeroImage || settings.homeHeroVideo);
           }
         </div>
 
-        <a href="/contact" class="quiet-link mt-8">More about the studio</a>
+        <a href="/contact" class="quiet-link mt-8">{t.home.studioLink}</a>
       </div>
     </div>
   </section>
@@ -181,16 +184,16 @@ const hasHeroMedia = Boolean(settings.homeHeroImage || settings.homeHeroVideo);
     <div class="glass-panel glass-panel-dark grid gap-10 px-7 py-14 text-bone sm:px-12 sm:py-20 lg:grid-cols-12 lg:items-end">
       <div class="lg:col-span-7">
         <h2 class="display-lg text-bone">
-          Tell me about<br /> the project.
+          {t.home.enquiryA}<br /> {t.home.enquiryB}
         </h2>
       </div>
       <div class="glass-panel p-6 text-ink sm:p-8 lg:col-span-5">
         <p class="text-base leading-relaxed text-ink">
-          A short brief, a few photographs if you have them, and a rough idea of
-          budget. {whatsappEnabled && 'If email is not your thing, WhatsApp works just as well.'}
+          {t.home.enquiryBody}
+          {whatsappEnabled && t.home.enquiryWhatsapp}
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/submit" class="action">Start a project</a>
+          <a href="/submit" class="action">{t.home.start}</a>
           {
             whatsappEnabled && (
               <a
@@ -207,7 +210,7 @@ const hasHeroMedia = Boolean(settings.homeHeroImage || settings.homeHeroVideo);
           }
         </div>
         <p class="mt-6 text-sm text-ink">
-          Or write to <a
+          {t.home.orWrite} <a
             class="underline decoration-clay underline-offset-4 hover:text-clay"
             href={`mailto:${settings.email}`}>{settings.email}</a
           >

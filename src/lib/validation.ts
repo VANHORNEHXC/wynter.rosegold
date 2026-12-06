@@ -45,25 +45,24 @@ export const uploadSchema = z.object({
 });
 
 export const submissionSchema = z.object({
-  name: z.string().trim().min(2, 'Tell us your name').max(120),
-  email: z.email('A valid email, so we can reply'),
+  name: z.string().trim().min(2, 'name').max(120),
+  email: z.email('email'),
   phone: optionalText(40),
   projectType: z.enum(projectTypes),
   location: optionalText(160),
   areaSqft: z.coerce.number().int().min(0).max(2_000_000).optional(),
   budgetBand: z.enum(budgetBands).optional(),
   timeline: z.enum(timelines).optional(),
-  message: z
-    .string()
-    .trim()
-    .min(20, 'A few sentences about the project, please')
-    .max(4000),
+  message: z.string().trim().min(20, 'message').max(4000),
   files: z.array(uploadSchema).max(10).default([]),
 });
 
 export type Submission = z.infer<typeof submissionSchema>;
 
-/** Field-keyed error messages the form can render inline. */
+/**
+ * Field-keyed message codes the API translates for the visitor's language.
+ * Unknown codes fall back to a generic "check this answer".
+ */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
   for (const issue of error.issues) {

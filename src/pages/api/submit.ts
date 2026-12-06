@@ -5,6 +5,7 @@ import {
   RESEND_API_KEY,
 } from 'astro:env/server';
 import { getDb } from '../../lib/db';
+import { dictionary, isLocale } from '../../lib/i18n';
 import { newRef } from '../../lib/ref';
 import { projectFiles, projects } from '../../lib/schema';
 import {
@@ -109,16 +110,19 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: 'That submission could not be read.' }, 400);
   }
 
+  const rawRecord = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const locale = isLocale(rawRecord.locale) ? rawRecord.locale : 'en';
+  const copy = dictionary(locale);
+
   const parsed = submissionSchema.safeParse(raw);
 
   if (!parsed.success) {
-    return json(
-      {
-        error: 'Please check the form and try again.',
-        fields: fieldErrors(parsed.error),
-      },
-      422,
-    );
+    const messages: Record<string, string> = {};
+    for (const [field, code] of Object.entries(fieldErrors(parsed.error))) {
+      messages[field] =
+        (copy.fieldErrors as Record<string, string>)[code] ?? copy.fieldErrors.generic;
+    }
+    return json({ error: copy.api.check, fields: messages }, 422);
   }
 
   const data = parsed.data;
@@ -127,8 +131,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!db) {
     return json(
       {
-        error:
-          'The intake is not connected yet. Set DATABASE_URL (see .env.example).',
+        error: copy.api.notConnected,
       },
       503,
     );
@@ -173,7 +176,7 @@ export const POST: APIRoute = async ({ request }) => {
   } catch (error) {
     console.error('[intake] could not store submission', error);
     return json(
-      { error: 'Something went wrong saving that. Please email instead.' },
+      { error: copy.api.saveFailed },
       500,
     );
   }

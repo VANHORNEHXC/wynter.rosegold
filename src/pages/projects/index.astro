@@ -3,9 +3,12 @@ import Site from '../../layouts/Site.astro';
 import { getProjects } from '../../lib/projects';
 import { services } from '../../lib/services';
 import { getSettings } from '../../lib/settings';
+import { dictionary, localizeSettings } from '../../lib/i18n';
 
+const locale = Astro.locals.locale;
+const t = dictionary(locale);
 const projects = await getProjects();
-const settings = await getSettings();
+const settings = localizeSettings(await getSettings(), locale);
 const serviceMedia = [
   { image: settings.serviceArchitectureImage, alt: settings.serviceArchitectureAlt },
   { image: settings.serviceInteriorsImage, alt: settings.serviceInteriorsAlt },
@@ -26,19 +29,19 @@ const shownServices = services.map((service, i) => ({
 ---
 
 <Site
-  title="Work"
-  description="Selected residential, interior and adaptive reuse projects."
+  title={t.work.metaTitle}
+  description={t.work.metaDescription}
   settings={settings}
 >
   <section class="mx-auto max-w-[1400px] px-5 pt-14 sm:px-8 sm:pt-20">
     <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
-      <h1 class="display-xl lg:col-span-8" data-enter>Selected work.</h1>
+      <h1 class="display-xl lg:col-span-8" data-enter>{t.work.title}</h1>
       <p
         class="text-base leading-relaxed text-ash lg:col-span-4 lg:pb-2"
       >
         {projects.length > 0
-          ? `${projects.length} projects so far, photographed as each one finishes.`
-          : 'New work will appear here as each project finishes.'}
+          ? t.work.lede(projects.length)
+          : t.work.ledeEmpty}
       </p>
     </div>
   </section>
@@ -47,10 +50,10 @@ const shownServices = services.map((service, i) => ({
     <div class="grid gap-10 border-t border-ink/10 pt-7 lg:grid-cols-12 lg:gap-10">
       <aside class="lg:col-span-3">
         <div class="glass p-5 lg:sticky lg:top-8">
-          <p class="label text-ash">Work index</p>
+          <p class="label text-ash">{t.work.index}</p>
           {
             projects.length > 0 && (
-              <nav aria-label="Project index" class="mt-5 border-t border-ink/10">
+              <nav aria-label={t.work.indexLabel} class="mt-5 border-t border-ink/10">
                 {projects.map((project, i) => (
                   <a
                     href={`#project-${project.slug}`}
@@ -66,8 +69,7 @@ const shownServices = services.map((service, i) => ({
             )
           }
           <p class="mt-8 max-w-[24ch] text-sm leading-relaxed text-ash">
-            Each project begins with its site, the people who will use it, and the
-            details that make it last.
+            {t.work.indexBlurb}
           </p>
         </div>
       </aside>
@@ -99,7 +101,7 @@ const shownServices = services.map((service, i) => ({
                     <div class="h-full w-full bg-sand" />
                   )}
                   <span class="action pointer-events-none absolute right-4 top-4 sm:right-6 sm:top-6">
-                    View project
+                    {t.work.viewProject}
                   </span>
                 </div>
                 <div class="glass-panel relative z-10 mx-3 -mt-14 grid gap-4 p-5 sm:mx-8 sm:-mt-20 sm:grid-cols-[2.5rem_1fr_auto] sm:items-baseline sm:gap-6 sm:p-6">
@@ -128,15 +130,14 @@ const shownServices = services.map((service, i) => ({
     <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
       <div class="grid gap-8 py-14 sm:py-20 lg:grid-cols-12 lg:items-end">
         <div class="lg:col-span-7">
-          <p class="label mb-5 text-bone/70">Services</p>
-          <h2 id="services-heading" class="display-lg text-bone">What we do.</h2>
+          <p class="label mb-5 text-bone/70">{t.work.services}</p>
+          <h2 id="services-heading" class="display-lg text-bone">{t.work.servicesHeading}</h2>
         </div>
         <div class="lg:col-span-5">
           <p class="max-w-md text-base leading-relaxed text-bone/70">
-            From the first plan to the final site visit, the same care carries
-            through each stage of the work.
+            {t.work.servicesLede}
           </p>
-          <a href="/submit" class="action-light mt-6">Start a project</a>
+          <a href="/submit" class="action-light mt-6">{t.work.start}</a>
         </div>
       </div>
 
@@ -151,7 +152,7 @@ const shownServices = services.map((service, i) => ({
                   {service.body}
                 </p>
                 <ul class="mt-8 grid gap-2 border-t border-bone/20 pt-5 text-sm text-bone/70 sm:grid-cols-2">
-                  {service.details.map((detail) => <li>{detail}</li>)}
+                  {(t.serviceDetails[i] ?? service.details).map((detail) => <li>{detail}</li>)}
                 </ul>
               </div>
             </div>

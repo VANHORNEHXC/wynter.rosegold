@@ -1,7 +1,9 @@
 ---
+import Analytics from '@vercel/analytics/astro';
 import '../styles/global.css';
 import { site } from '../lib/site';
 import type { StudioSettings } from '../lib/settings';
+import { defaultLocale, dictionary } from '../lib/i18n';
 
 interface Props {
   title?: string;
@@ -10,6 +12,8 @@ interface Props {
 }
 
 const { title, description, settings = site } = Astro.props;
+const locale = Astro.locals.locale ?? defaultLocale;
+const t = dictionary(locale);
 const pageTitle = title
   ? `${title} | ${settings.name}`
   : `${settings.name} | ${settings.tagline}`;
@@ -17,10 +21,12 @@ const metaDescription = description ?? settings.description;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const heroImage = settings.homeHeroImage;
 const ogImage = heroImage ? new URL(heroImage, Astro.site) : null;
+const ogLocale = locale === 'es' ? 'es_ES' : locale === 'fr' ? 'fr_FR' : 'en_GB';
+const isAdmin = Astro.url.pathname.startsWith('/admin');
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -32,6 +38,7 @@ const ogImage = heroImage ? new URL(heroImage, Astro.site) : null;
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={metaDescription} />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={ogLocale} />
     {ogImage && <meta property="og:image" content={ogImage} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
   </head>
@@ -40,13 +47,13 @@ const ogImage = heroImage ? new URL(heroImage, Astro.site) : null;
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-bone"
     >
-      Skip to content
+      {t.skip}
     </a>
     <slot name="header" />
     <main id="main" class="flex-1">
       <slot />
     </main>
     <slot name="footer" />
-
+    {!isAdmin && <Analytics />}
   </body>
 </html>

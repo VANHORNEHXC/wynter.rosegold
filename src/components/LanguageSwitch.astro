@@ -1,0 +1,38 @@
+---
+import {
+  dictionary,
+  localeNames,
+  locales,
+  type Locale,
+} from '../lib/i18n';
+
+const locale = Astro.locals.locale;
+const t = dictionary(locale);
+
+const hrefFor = (code: Locale) => {
+  const next = new URL(Astro.url);
+  next.searchParams.set('lang', code);
+  return `${next.pathname}${next.search}`;
+};
+---
+
+<nav aria-label={t.language} class="flex items-center gap-1">
+  {
+    locales.map((code) => (
+      <a
+        href={hrefFor(code)}
+        hreflang={code}
+        lang={code}
+        title={localeNames[code]}
+        aria-current={code === locale ? 'true' : undefined}
+        class:list={[
+          'inline-flex min-h-11 items-center px-1 text-[0.8125rem] leading-none transition-colors',
+          code === locale ? 'text-ink' : 'text-ash hover:text-ink',
+        ]}
+      >
+        {code.toUpperCase()}
+        <span class="sr-only"> {localeNames[code]}</span>
+      </a>
+    ))
+  }
+</nav>

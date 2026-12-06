@@ -3,8 +3,13 @@ export const prerender = false;
 
 import Site from '../../layouts/Site.astro';
 import { getProjectRedirect, getProjects } from '../../lib/projects';
+import { getSettings } from '../../lib/settings';
+import { dictionary, localizeSettings } from '../../lib/i18n';
 import { marked } from 'marked';
 
+const locale = Astro.locals.locale;
+const t = dictionary(locale);
+const siteSettings = localizeSettings(await getSettings(), locale);
 const projects = await getProjects();
 const projectIndex = projects.findIndex((item) => item.slug === Astro.params.slug);
 const project = projects[projectIndex];
@@ -20,10 +25,10 @@ const { title, location, year, discipline, summary, cover, coverAlt, gallery } =
 const body = marked.parse(project.body, { async: false }) as string;
 ---
 
-<Site title={title} description={summary}>
+<Site title={title} description={summary} settings={siteSettings}>
   <article>
     <header class="mx-auto max-w-[1400px] px-5 pt-10 sm:px-8 sm:pt-14">
-      <a href="/projects" class="quiet-link">All projects</a>
+      <a href="/projects" class="quiet-link">{t.project.all}</a>
 
       <div class="mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
         <div class="lg:col-span-8">
@@ -62,15 +67,15 @@ const body = marked.parse(project.body, { async: false }) as string;
         class="mt-10 grid gap-6 border-y border-ink/10 py-6 text-sm sm:grid-cols-3"
       >
         <div>
-          <dt class="text-ash">Location</dt>
+          <dt class="text-ash">{t.project.location}</dt>
           <dd class="mt-2">{location}</dd>
         </div>
         <div>
-          <dt class="text-ash">Year</dt>
+          <dt class="text-ash">{t.project.year}</dt>
           <dd class="mt-2 num">{year}</dd>
         </div>
         <div>
-          <dt class="text-ash">Discipline</dt>
+          <dt class="text-ash">{t.project.discipline}</dt>
           <dd class="mt-2">{discipline}</dd>
         </div>
       </dl>
@@ -128,7 +133,7 @@ const body = marked.parse(project.body, { async: false }) as string;
                 {next.title}
               </h2>
               <p class="mt-2 text-sm text-ash">
-                Next project: {next.location}, {next.year}
+                {t.project.next} {next.location}, {next.year}
               </p>
             </a>
           </div>
@@ -136,8 +141,8 @@ const body = marked.parse(project.body, { async: false }) as string;
       }
 
       <div class="mt-14 flex flex-wrap items-center gap-4">
-        <a href="/submit" class="action">Start a project like this</a>
-        <a href="/projects" class="quiet-link">All projects</a>
+        <a href="/submit" class="action">{t.project.cta}</a>
+        <a href="/projects" class="quiet-link">{t.project.all}</a>
       </div>
     </div>
   </article>
