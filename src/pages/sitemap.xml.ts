@@ -3,7 +3,7 @@ import { getProjects } from '../lib/projects';
 
 export const prerender = false;
 
-const staticPaths = ['/', '/projects', '/contact', '/submit', '/privacy', '/terms'];
+const staticPaths = ['/', '/projects', '/studio', '/contact', '/submit', '/privacy', '/terms'];
 
 const escapeXml = (value: string) =>
   value.replace(/[&<>"']/g, (char) => {

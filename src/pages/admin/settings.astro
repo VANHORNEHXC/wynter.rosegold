@@ -40,7 +40,7 @@ const saved = Astro.url.searchParams.get('saved');
 const error = submittedInput !== null;
 const sections = [
   { id: 'home', label: 'Home page', detail: 'Opening image and introduction' },
-  { id: 'studio', label: 'Studio story', detail: 'About the practice and materials' },
+  { id: 'studio', label: 'Studio page', detail: 'About the practice and materials' },
   { id: 'services', label: 'Services', detail: 'Three service blocks' },
   { id: 'contact', label: 'Contact', detail: 'How clients reach you' },
   { id: 'palette', label: 'Colour palette', detail: 'The colours used across the site' },
@@ -129,8 +129,8 @@ const integrations = [
 
       <section id="studio" class="scroll-mt-24 border-t border-ink/15 pt-7" aria-labelledby="studio-heading">
         <div class="mb-7">
-          <h2 id="studio-heading" class="display-md">Studio story</h2>
-          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ash">Tell visitors how you work, then choose the images beside that story.</p>
+          <h2 id="studio-heading" class="display-md">Studio page</h2>
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ash">Edit the story and images shown on the Studio page.</p>
         </div>
         <div class="grid gap-6 md:grid-cols-2">
           <div class="space-y-6">
