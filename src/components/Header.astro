@@ -20,7 +20,7 @@ const isActive = (href: string) =>
   >
     <a
       href="/"
-      class="font-display text-[1.35rem] leading-none text-ink sm:text-[1.5rem]"
+      class="inline-flex min-h-11 items-center font-display text-[1.35rem] leading-none text-ink sm:text-[1.5rem]"
     >
       {settings.name}
     </a>
@@ -32,7 +32,7 @@ const isActive = (href: string) =>
             href={link.href}
             aria-current={isActive(link.href) ? 'page' : undefined}
             class:list={[
-              'text-[0.9375rem] leading-none transition-colors hover:text-ink',
+              'inline-flex min-h-11 items-center text-[0.9375rem] leading-none transition-colors hover:text-ink',
               isActive(link.href) ? 'text-ink' : 'text-ash',
             ]}
           >
@@ -44,7 +44,7 @@ const isActive = (href: string) =>
         href={settings.instagram}
         target="_blank"
         rel="noopener"
-        class="hidden text-[0.9375rem] leading-none text-ash transition-colors hover:text-ink md:block"
+        class="hidden min-h-11 items-center text-[0.9375rem] leading-none text-ash transition-colors hover:text-ink md:inline-flex"
       >
         Instagram
       </a>

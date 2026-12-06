@@ -3,14 +3,13 @@ export const site = {
   tagline: 'Architecture and interiors',
   description:
     'Architecture and interiors designed room by room around how a house is actually lived in.',
-  // EDIT: real contact details
   email: 'hello@wynterrosegold.com',
-  phone: '+60 12 345 6789',
-  phoneHref: '+60123456789',
-  city: 'Studio address to be confirmed',
+  phone: '',
+  phoneHref: '',
+  city: '',
   instagram: 'https://www.instagram.com/wynter_rosegold_/',
   instagramHandle: '@wynter_rosegold_',
-  hours: 'Monday to Friday, 9am to 6pm',
+  hours: '',
   homeHeadline: 'Houses that\nhold a life.',
   homeIntro: 'The plan starts with how you live, not the other way round.',
   homeStudioHeadline: 'One house at a time.',

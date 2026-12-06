@@ -19,7 +19,7 @@ const {
 const { title, location, year, discipline, summary, cover, coverAlt } = project;
 ---
 
-<a href={`/projects/${project.slug}`} class="group relative block">
+<a href={`/projects/${project.slug}`} class="project-card group block">
   <div class:list={['overflow-hidden bg-sand', ratio]}>
     {
       cover ? (
@@ -31,7 +31,7 @@ const { title, location, year, discipline, summary, cover, coverAlt } = project;
             height="1189"
             loading="lazy"
             decoding="async"
-            class="h-full w-full object-cover"
+            class="project-card__image h-full w-full object-cover"
           />
         </picture>
       ) : (
@@ -40,14 +40,14 @@ const { title, location, year, discipline, summary, cover, coverAlt } = project;
     }
   </div>
 
-  <div class="glass absolute inset-x-3 bottom-3 px-4 py-3">
-    <div class="flex items-baseline justify-between gap-4">
+  <div class="flex items-start justify-between gap-4 pt-4">
+    <div class="min-w-0">
       <Heading class="display-md transition-colors group-hover:text-clay">
         {title}
       </Heading>
-      <span class="num shrink-0 text-sm text-ink/75">{year}</span>
+      <p class="mt-1 text-sm text-ash">{discipline} · {location}</p>
     </div>
-    <p class="mt-0.5 text-sm text-ink/70">{discipline}, {location}</p>
+    <span class="num shrink-0 pt-1 text-sm text-ash">{year}</span>
   </div>
 
   {
