@@ -12,8 +12,8 @@ interface Props {
 
 const { title, description } = Astro.props;
 const pageTitle = title
-  ? `${title} — ${site.name}`
-  : `${site.name} — ${site.tagline}`;
+  ? `${title} | ${site.name}`
+  : `${site.name} | ${site.tagline}`;
 const metaDescription = description ?? site.description;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/images/hero.jpg', Astro.site);

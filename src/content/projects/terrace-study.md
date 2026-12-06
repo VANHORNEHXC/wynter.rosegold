@@ -15,7 +15,7 @@ order: 3
 ---
 
 The brief was a place to work, away from the house, with a door that could be
-shut. The existing structure — a stone outbuilding with a collapsed roof — was
+shut. The existing structure, a stone outbuilding with a collapsed roof, was
 sound in its walls and worth keeping for exactly the reasons it was cheap.
 
 New work is deliberately legible: a blackened timber roof, a single sheet of

@@ -26,17 +26,14 @@ const body = marked.parse(project.body, { async: false }) as string;
 <Site title={title} description={summary}>
   <article>
     <header class="mx-auto max-w-[1400px] px-5 pt-10 sm:px-8 sm:pt-14">
-      <a href="/projects" class="label text-ash transition-colors hover:text-ink">
-        <span aria-hidden="true">&#8592;</span> All projects
-      </a>
+      <a href="/projects" class="quiet-link">All projects</a>
 
       <div class="mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
         <div class="lg:col-span-8">
-          <p class="label text-ash">{discipline} &middot; {year}</p>
-          <h1 class="mt-4 display-xl">{title}</h1>
+          <h1 class="display-xl">{title}</h1>
         </div>
         <p
-          class="max-w-md text-[0.9375rem] leading-relaxed text-ash lg:col-span-4 lg:pb-2"
+          class="max-w-md text-base leading-relaxed text-ash lg:col-span-4 lg:pb-2"
         >
           {summary}
         </p>
@@ -51,36 +48,40 @@ const body = marked.parse(project.body, { async: false }) as string;
             alt={coverAlt}
             width="1184"
             height="880"
-            class="h-[48vh] w-full object-cover sm:h-[70vh]"
+            class="h-[48svh] w-full bg-sand object-cover sm:h-[70svh]"
           />
         ) : (
-          <div class="h-[48vh] w-full bg-linear-to-br from-rosegold/25 to-sand sm:h-[70vh]" />
+          <div class="h-[48svh] w-full bg-sand sm:h-[70svh]" />
         )
       }
+      <figcaption
+        class="mx-auto max-w-[1400px] px-5 pt-3 text-[0.8125rem] text-ash sm:px-8"
+      >
+        {title}, {location}
+      </figcaption>
     </figure>
 
     <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
       <dl
-        class="mt-10 grid gap-6 border-y border-ink/12 py-6 text-sm sm:grid-cols-3"
+        class="mt-10 grid gap-6 border-y border-ink/10 py-6 text-sm sm:grid-cols-3"
       >
         <div>
-          <dt class="label text-ash">Location</dt>
-          <dd class="mt-2.5">{location}</dd>
+          <dt class="text-ash">Location</dt>
+          <dd class="mt-2">{location}</dd>
         </div>
         <div>
-          <dt class="label text-ash">Year</dt>
-          <dd class="mt-2.5 num">{year}</dd>
+          <dt class="text-ash">Year</dt>
+          <dd class="mt-2 num">{year}</dd>
         </div>
         <div>
-          <dt class="label text-ash">Discipline</dt>
-          <dd class="mt-2.5">{discipline}</dd>
+          <dt class="text-ash">Discipline</dt>
+          <dd class="mt-2">{discipline}</dd>
         </div>
       </dl>
 
       <div class="grid gap-10 pb-6 pt-12 lg:grid-cols-12 lg:gap-16">
-        <p class="label text-ash lg:col-span-3">The project</p>
         <div
-          class="space-y-6 text-[1.0625rem] leading-[1.75] text-ink/85 lg:col-span-7 [&>p:first-of-type]:font-display [&>p:first-of-type]:text-[1.6rem] [&>p:first-of-type]:leading-[1.25] [&>p:first-of-type]:text-ink"
+          class="space-y-6 text-[1.0625rem] leading-[1.75] text-ink/85 lg:col-span-7 lg:col-start-4 [&>p:first-of-type]:font-display [&>p:first-of-type]:text-[1.6rem] [&>p:first-of-type]:leading-[1.25] [&>p:first-of-type]:text-ink"
           set:html={body}
         />
       </div>
@@ -107,36 +108,22 @@ const body = marked.parse(project.body, { async: false }) as string;
 
       {
         next && (
-          <div class="mt-16 border-t border-ink/12 pt-8">
-            <p class="label text-ash">Next project</p>
-            <a
-              href={`/projects/${next.slug}`}
-              class="group mt-4 flex items-baseline justify-between gap-6"
-            >
+          <div class="mt-16 border-t border-ink/10 pt-8">
+            <a href={`/projects/${next.slug}`} class="group block">
               <h2 class="display-lg transition-colors group-hover:text-clay">
                 {next.title}
               </h2>
-              <span class="text-xl text-ash" aria-hidden="true">
-                &#8594;
-              </span>
+              <p class="mt-2 text-sm text-ash">
+                Next project: {next.location}, {next.year}
+              </p>
             </a>
           </div>
         )
       }
 
       <div class="mt-14 flex flex-wrap items-center gap-4">
-        <a
-          href="/submit"
-          class="bg-ink px-6 py-3.5 text-[0.6875rem] uppercase tracking-[0.2em] text-bone transition-colors hover:bg-clay"
-        >
-          Start a project like this
-        </a>
-        <a
-          href="/projects"
-          class="label border-b border-ink/30 pb-1 text-ink transition-colors hover:border-clay hover:text-clay"
-        >
-          All projects
-        </a>
+        <a href="/submit" class="action">Start a project like this</a>
+        <a href="/projects" class="quiet-link">All projects</a>
       </div>
     </div>
   </article>

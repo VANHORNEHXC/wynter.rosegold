@@ -8,74 +8,76 @@ const year = new Date().getFullYear();
 
 <footer class="mt-24 bg-ink text-bone">
   <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
-    <div
-      class="grid gap-10 border-b border-bone/15 py-14 sm:grid-cols-2 lg:grid-cols-4"
-    >
-      <div class="space-y-3">
-        <p class="font-display text-2xl leading-none">{settings.name}</p>
-        <p class="text-sm text-bone/60">{settings.tagline}</p>
-        <p class="text-sm text-bone/45">{settings.city}</p>
+    <div class="grid gap-12 py-16 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-5">
+        <p class="font-display text-[1.75rem] leading-none">{settings.name}</p>
+        <p class="mt-4 max-w-xs text-sm leading-relaxed text-bone/60">
+          Houses, rooms and the joinery between them, drawn and built from the
+          same small studio.
+        </p>
+        <p class="mt-6 text-sm text-bone/45">{settings.city}</p>
       </div>
 
-      <div class="space-y-2 text-sm">
-        <p class="label text-bone/40">Studio</p>
-        <p class="text-bone/60">{settings.hours}</p>
-        <a
-          class="block transition-colors hover:text-rosegold"
-          href={`tel:${settings.phoneHref}`}>{settings.phone}</a
-        >
-      </div>
-
-      <div class="space-y-2 text-sm">
-        <p class="label text-bone/40">Enquiries</p>
-        <a
-          class="block transition-colors hover:text-rosegold"
-          href={`mailto:${settings.email}`}>{settings.email}</a
-        >
-        {
-          whatsappEnabled && (
+      <dl class="grid gap-10 text-sm sm:grid-cols-2 lg:col-span-7">
+        <div>
+          <dt class="label text-bone/40">Enquiries</dt>
+          <dd class="mt-3 space-y-2">
             <a
-              class="block transition-colors hover:text-rosegold"
-              href={whatsappLink(
-                'Hello Wynter, I would like to discuss a project.',
-              )}
-              target="_blank"
-              rel="noopener"
+              class="block transition-colors hover:text-bone"
+              href={`mailto:${settings.email}`}>{settings.email}</a
             >
-              WhatsApp
-            </a>
-          )
-        }
-        <a
-          class="block transition-colors hover:text-rosegold"
-          href={settings.instagram}
-          target="_blank"
-          rel="noopener">{settings.instagramHandle}</a
-        >
-      </div>
-
-      <div class="space-y-2 text-sm">
-        <p class="label text-bone/40">Start</p>
-        <a class="block transition-colors hover:text-rosegold" href="/submit">
-          Send a project brief
-        </a>
-        <p class="text-bone/45">Replies within two working days.</p>
-      </div>
+            <a
+              class="block transition-colors hover:text-bone"
+              href={`tel:${settings.phoneHref}`}>{settings.phone}</a
+            >
+            {
+              whatsappEnabled && (
+                <a
+                  class="block transition-colors hover:text-bone"
+                  href={whatsappLink(
+                    'Hello Wynter, I would like to discuss a project.',
+                  )}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  WhatsApp
+                </a>
+              )
+            }
+            <a
+              class="block transition-colors hover:text-bone"
+              href={settings.instagram}
+              target="_blank"
+              rel="noopener">{settings.instagramHandle}</a
+            >
+          </dd>
+        </div>
+        <div>
+          <dt class="label text-bone/40">The studio</dt>
+          <dd class="mt-3 space-y-2 text-bone/60">
+            <p>{settings.hours}</p>
+            <p>Replies within two working days.</p>
+            <a
+              class="block text-bone transition-colors hover:text-sand"
+              href="/submit">Send a project brief</a
+            >
+          </dd>
+        </div>
+      </dl>
     </div>
 
-    <div class="py-10">
-      <p class="label text-bone/35">Architecture &amp; Interiors</p>
+    <div class="border-t border-bone/15 py-10">
       <p
-        class="mt-4 font-display text-[clamp(2.9rem,13vw,11rem)] leading-[0.82] tracking-[-0.03em]"
+        class="font-display text-[clamp(2.5rem,11vw,9rem)] leading-[0.86] tracking-[-0.02em]"
       >
-        Wynter <span class="italic text-rosegold">Rosegold</span>
+        Wynter Rosegold
       </p>
     </div>
   </div>
 
   <div class="border-t border-bone/15">
     <div
-      class="mx-auto flex max-w-[1400px] flex-col gap-2 px-5 py-6 text-[0.625rem] uppercase tracking-[0.2em] text-bone/40 sm:flex-row sm:items-center sm:justify-between sm:px-8"
+      class="mx-auto flex max-w-[1400px] flex-col gap-2 px-5 py-6 text-xs text-bone/40 sm:flex-row sm:items-center sm:justify-between sm:px-8"
     >
       <p>&copy; {year} {settings.name}</p>
       <p>Architecture, interiors and project delivery</p>

@@ -22,6 +22,6 @@ Materials were chosen for how they age rather than how they photograph. Lime
 render, oiled hardwood, and a concrete floor poured with a slight sheen so the
 light moving across it does the work that decoration usually does.
 
-The kitchen is the hinge. Everything else — the sleeping wing, the study, the
-long covered terrace — is arranged around the twenty minutes a day that happen
+The kitchen is the hinge. Everything else, the sleeping wing, the study and the
+long covered terrace, is arranged around the twenty minutes a day that happen
 there.

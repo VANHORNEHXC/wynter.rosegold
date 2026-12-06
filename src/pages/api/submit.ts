@@ -75,7 +75,7 @@ async function notify(ref: string, data: Submission) {
       : '';
 
     const html = `<div style="font-family:system-ui,sans-serif;font-size:14px;line-height:1.6">
-      <p><strong>New project brief — ${esc(ref)}</strong></p>
+      <p><strong>New project brief: ${esc(ref)}</strong></p>
       <table>${table}</table>
       <p style="margin-top:16px;white-space:pre-wrap">${esc(data.message)}</p>
       ${files}
@@ -85,7 +85,7 @@ async function notify(ref: string, data: Submission) {
       from: INTAKE_NOTIFY_FROM,
       to: INTAKE_NOTIFY_TO,
       replyTo: data.email,
-      subject: `New brief ${ref} — ${data.projectType}${data.location ? `, ${data.location}` : ''}`,
+      subject: `New brief ${ref}: ${data.projectType}${data.location ? `, ${data.location}` : ''}`,
       html,
     });
 

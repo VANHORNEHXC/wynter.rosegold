@@ -3,23 +3,24 @@ import type { SiteProject } from '../lib/projects';
 
 interface Props {
   project: SiteProject;
-  index?: number;
   ratio?: string;
   showSummary?: boolean;
+  /** Heading level, so a card can sit under an h1 or an h2 without skipping. */
+  as?: 'h2' | 'h3';
 }
 
 const {
   project,
-  index,
   ratio = 'aspect-[4/5]',
   showSummary = false,
+  as: Heading = 'h3',
 } = Astro.props;
 
 const { title, location, year, discipline, summary, cover, coverAlt } = project;
 ---
 
-<a href={`/projects/${project.slug}`} class="group block">
-  <div class:list={['relative overflow-hidden bg-sand', ratio]}>
+<a href={`/projects/${project.slug}`} class="group relative block">
+  <div class:list={['overflow-hidden bg-sand', ratio]}>
     {
       cover ? (
         <img
@@ -27,30 +28,29 @@ const { title, location, year, discipline, summary, cover, coverAlt } = project;
           alt={coverAlt}
           loading="lazy"
           decoding="async"
-          class="h-full w-full object-cover transition-transform duration-[1400ms] ease-out-quint group-hover:scale-[1.04]"
+          class="h-full w-full object-cover"
         />
       ) : (
-        <div class="h-full w-full bg-linear-to-br from-rosegold/25 to-sand"></div>
+        <div class="h-full w-full bg-sand" />
       )
     }
-    <span
-      class="absolute left-0 top-0 bg-bone/85 px-3 py-1.5 text-[0.5625rem] uppercase tracking-[0.26em] text-ink"
-    >
-      {discipline}
-    </span>
   </div>
 
-  <div
-    class="mt-4 flex items-baseline justify-between gap-4 border-t border-ink/12 pt-3"
-  >
-    <h3 class="display-md transition-colors group-hover:text-clay">{title}</h3>
-    <span class="label num shrink-0 text-ash">
-      {index ? String(index).padStart(2, '0') : year}
-    </span>
+  <div class="glass absolute inset-x-3 bottom-3 px-4 py-3">
+    <div class="flex items-baseline justify-between gap-4">
+      <Heading class="display-md transition-colors group-hover:text-clay">
+        {title}
+      </Heading>
+      <span class="num shrink-0 text-sm text-ink/60">{year}</span>
+    </div>
+    <p class="mt-0.5 text-sm text-ink/70">{discipline}, {location}</p>
   </div>
 
-  <p class="mt-2 text-sm leading-relaxed text-ash">
-    {location} &middot; {year}
-    {showSummary && ` — ${summary}`}
-  </p>
+  {
+    showSummary && (
+      <p class="mt-3 max-w-[38ch] text-sm leading-relaxed text-ash">
+        {summary}
+      </p>
+    )
+  }
 </a>

@@ -6,30 +6,22 @@ const path = Astro.url.pathname;
 
 const links = [
   { href: '/projects', label: 'Work' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/contact', label: 'Studio' },
 ];
 
 const isActive = (href: string) =>
   path === href || path.startsWith(`${href}/`);
 ---
 
-<header
-  class="sticky top-0 z-40 border-b border-ink/10 bg-bone/80 backdrop-blur-md"
->
+<header class="border-b border-ink/10">
   <div
-    class="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8 sm:py-4"
+    class="mx-auto flex max-w-[1400px] items-center justify-between gap-6 px-5 py-4 sm:px-8 sm:py-5"
   >
-    <a href="/" class="group flex flex-col">
-      <span
-        class="font-display text-[1.4rem] leading-none tracking-tight text-ink transition-colors group-hover:text-clay sm:text-[1.6rem]"
-      >
-        {settings.name}
-      </span>
-      <span
-        class="mt-1.5 hidden text-[0.5rem] uppercase tracking-[0.34em] text-ash sm:block"
-      >
-        Architecture &amp; Interiors
-      </span>
+    <a
+      href="/"
+      class="font-display text-[1.35rem] leading-none text-ink sm:text-[1.5rem]"
+    >
+      {settings.name}
     </a>
 
     <nav aria-label="Primary" class="flex items-center gap-5 sm:gap-8">
@@ -39,7 +31,7 @@ const isActive = (href: string) =>
             href={link.href}
             aria-current={isActive(link.href) ? 'page' : undefined}
             class:list={[
-              'label transition-colors hover:text-ink',
+              'text-[0.9375rem] leading-none transition-colors hover:text-ink',
               isActive(link.href) ? 'text-ink' : 'text-ash',
             ]}
           >
@@ -51,15 +43,12 @@ const isActive = (href: string) =>
         href={settings.instagram}
         target="_blank"
         rel="noopener"
-        class="label hidden text-ash transition-colors hover:text-ink md:block"
+        class="hidden text-[0.9375rem] leading-none text-ash transition-colors hover:text-ink md:block"
       >
         Instagram
       </a>
-      <a
-        href="/submit"
-        class="bg-ink px-4 py-2.5 text-[0.625rem] uppercase tracking-[0.2em] text-bone transition-colors hover:bg-clay sm:px-5"
-      >
-        <span class="sm:hidden">Brief</span>
+      <a href="/submit" class="quiet-link">
+        <span class="sm:hidden">Enquire</span>
         <span class="hidden sm:inline">Start a project</span>
       </a>
     </nav>

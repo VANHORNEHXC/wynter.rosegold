@@ -11,7 +11,7 @@ const settings = await getSettings();
 const selected = projects.filter((project) => project.featured);
 const shown = (selected.length > 0 ? selected : projects).slice(0, 3);
 
-// Editorial stagger: wide, tall-and-offset, then centred.
+// Editorial stagger: wide, tall and offset, then centred under it.
 const spans = [
   'lg:col-span-7',
   'lg:col-span-5 lg:mt-24',
@@ -22,7 +22,7 @@ const ratios = ['aspect-[4/3]', 'aspect-[4/5]', 'aspect-[16/11]'];
 const capabilities = [
   {
     title: 'Architecture',
-    body: 'New houses, additions and the quiet structural work that makes an old building usable again.',
+    body: 'New houses, additions, and the quiet structural work that makes an old building usable again.',
   },
   {
     title: 'Interiors',
@@ -35,11 +35,11 @@ const capabilities = [
 ];
 
 const disciplines = [
-  'Residential',
+  'New houses',
   'Interiors',
+  'Additions',
   'Adaptive reuse',
   'Hospitality',
-  'Documentation',
   'Site delivery',
 ];
 
@@ -47,39 +47,24 @@ const ticker = [...disciplines, ...disciplines];
 ---
 
 <Site>
-  <section class="mx-auto max-w-[1400px] px-5 pt-12 sm:px-8 sm:pt-16">
-    <div
-      class="flex flex-wrap items-baseline justify-between gap-3 border-b border-ink/12 pb-4"
-    >
-      <p class="label text-ash">(01) Studio</p>
-      <p class="label hidden text-ash sm:block">Architecture &amp; Interiors</p>
-    </div>
-
-    <div class="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
+  <section class="mx-auto max-w-[1400px] px-5 pt-14 sm:px-8 sm:pt-20">
+    <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
       <div class="lg:col-span-8">
         <h1 class="display-xl" data-reveal>
-          Houses that <span class="italic text-clay">hold</span> a life.
+          Houses that<br /> hold a life.
         </h1>
       </div>
-      <div class="lg:col-span-4 lg:pb-2" data-reveal style="--reveal-delay: 140ms">
-        <p class="text-[0.9375rem] leading-relaxed text-ash">
-          Every project starts as a conversation about how you actually live —
-          then works outward, through light, material and proportion, until the
-          plan fits the life rather than the other way around.
+      <div
+        class="lg:col-span-4 lg:pb-2"
+        data-reveal
+        style="--reveal-delay: 140ms"
+      >
+        <p class="text-base leading-relaxed text-ash">
+          The plan starts with how you live, not the other way round.
         </p>
-        <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <a
-            href="/submit"
-            class="bg-ink px-6 py-3.5 text-[0.6875rem] uppercase tracking-[0.2em] text-bone transition-colors hover:bg-clay"
-          >
-            Start a project
-          </a>
-          <a
-            href="/projects"
-            class="label border-b border-ink/30 pb-1 text-ink transition-colors hover:border-clay hover:text-clay"
-          >
-            See the work
-          </a>
+        <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <a href="/submit" class="action">Start a project</a>
+          <a href="/projects" class="quiet-link">See the work</a>
           {
             whatsappEnabled && (
               <a
@@ -88,7 +73,7 @@ const ticker = [...disciplines, ...disciplines];
                 )}
                 target="_blank"
                 rel="noopener"
-                class="label text-ash transition-colors hover:text-ink"
+                class="text-sm text-ash transition-colors hover:text-ink"
               >
                 WhatsApp
               </a>
@@ -99,35 +84,33 @@ const ticker = [...disciplines, ...disciplines];
     </div>
   </section>
 
-  <figure class="mt-12 sm:mt-16">
-    <div class="overflow-hidden bg-sand">
-      <img
-        src="/images/hero.jpg"
-        alt="A living room in late afternoon light with lime-washed walls, a linen sofa and a tall opening onto a planted courtyard."
-        width="1392"
-        height="752"
-        class="h-[52vh] w-full object-cover sm:h-[68vh] lg:h-[76vh]"
-      />
-    </div>
+  <figure class="relative mt-14 sm:mt-20">
+    <img
+      src="/images/hero.jpg"
+      alt="A living room in late afternoon light with lime-washed walls, a linen sofa and a tall opening onto a planted courtyard."
+      width="1392"
+      height="752"
+      class="h-[54svh] w-full bg-sand object-cover sm:h-[68svh] lg:h-[76svh]"
+    />
     <figcaption
-      class="mx-auto flex max-w-[1400px] flex-wrap items-baseline justify-between gap-2 px-5 pt-3 sm:px-8"
+      class="glass absolute bottom-4 left-4 right-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-3 sm:bottom-8 sm:left-8 sm:right-auto sm:max-w-[36rem]"
     >
-      <span class="label text-ash">
-        Ridge House — living room, late afternoon
+      <span class="text-[0.8125rem] text-ink">
+        Ridge House, living room in late afternoon light
       </span>
-      <span class="label num text-ash">Fig. 01</span>
+      <span class="text-[0.8125rem] text-ink/60">Photographed on completion</span>
     </figcaption>
   </figure>
 
-  <div class="mt-16 overflow-hidden border-y border-ink/12 py-4">
+  <div class="mt-16 overflow-hidden border-y border-ink/10 py-3.5">
     <div class="wr-marquee flex w-max items-center" aria-hidden="true">
       {
         [0, 1].map(() => (
           <div class="flex items-center">
             {ticker.map((item) => (
-              <span class="label flex items-center gap-8 pr-8 text-ash">
+              <span class="flex items-center gap-8 pr-8 text-[0.8125rem] text-ash">
                 {item}
-                <span class="text-[0.5rem] text-rosegold">✦</span>
+                <span class="h-2.5 w-px bg-ink/20" />
               </span>
             ))}
           </div>
@@ -138,38 +121,29 @@ const ticker = [...disciplines, ...disciplines];
 
   <section class="mx-auto max-w-[1400px] px-5 pt-20 sm:px-8 sm:pt-24">
     <div
-      class="flex items-end justify-between gap-6 border-b border-ink/12 pb-4"
+      class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3 border-b border-ink/10 pb-4"
     >
-      <h2 class="display-md">(02) Selected work</h2>
-      <a href="/projects" class="label text-ash transition-colors hover:text-ink">
-        All projects <span aria-hidden="true">&#8594;</span>
-      </a>
+      <h2 class="display-lg">Selected work</h2>
+      <a href="/projects" class="quiet-link">All projects</a>
     </div>
 
     <div class="mt-10 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-12">
       {
         shown.map((project, i) => (
           <div class:list={['sm:col-span-1', spans[i % spans.length]]} data-reveal>
-            <ProjectCard
-              project={project}
-              index={i + 1}
-              ratio={ratios[i % ratios.length]}
-            />
+            <ProjectCard project={project} ratio={ratios[i % ratios.length]} />
           </div>
         ))
       }
     </div>
   </section>
 
-  <section class="mt-24 border-t border-ink/12 bg-paper py-16 sm:mt-32 sm:py-24">
+  <section class="mt-24 border-t border-ink/10 bg-paper py-16 sm:mt-32 sm:py-24">
     <div
       class="mx-auto grid max-w-[1400px] gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16"
     >
       <div class="lg:col-span-5">
-        <p class="label text-ash">(03) The studio</p>
-        <h2 class="mt-6 display-lg">
-          A small studio, deliberately. One project at a time.
-        </h2>
+        <h2 class="display-lg">One house at a time.</h2>
         <div class="mt-9 max-w-[22rem] overflow-hidden bg-sand">
           <img
             src="/images/studio.jpg"
@@ -184,7 +158,7 @@ const ticker = [...disciplines, ...disciplines];
       </div>
 
       <div class="lg:col-span-6 lg:col-start-7">
-        <p class="max-w-xl text-[1.0625rem] leading-relaxed text-ink/80">
+        <p class="max-w-xl text-[1.0625rem] leading-relaxed text-ink/85">
           From the first sketch to the day the keys are handed over, the same
           pair of hands stays on the project. Fewer houses, more attention to
           each: the joinery detail, the way the light lands at four in the
@@ -193,52 +167,40 @@ const ticker = [...disciplines, ...disciplines];
 
         <div class="mt-12">
           {
-            capabilities.map((item, index) => (
+            capabilities.map((item) => (
               <div
-                class="grid gap-3 border-t border-ink/12 py-6 sm:grid-cols-[3.5rem_1fr]"
+                class="grid gap-2 border-t border-ink/10 py-6 sm:grid-cols-[1fr_1.3fr] sm:gap-8"
                 data-reveal
               >
-                <span class="label num pt-2 text-ash">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <div class="grid gap-2 sm:grid-cols-[1fr_1.25fr] sm:gap-6">
-                  <h3 class="display-md">{item.title}</h3>
-                  <p class="text-sm leading-relaxed text-ash">{item.body}</p>
-                </div>
+                <h3 class="display-md">{item.title}</h3>
+                <p class="text-sm leading-relaxed text-ash">{item.body}</p>
               </div>
             ))
           }
         </div>
 
-        <a
-          href="/contact"
-          class="label mt-8 inline-block border-b border-ink/30 pb-1 text-ink transition-colors hover:border-clay hover:text-clay"
-        >
-          More about the studio
-        </a>
+        <a href="/contact" class="quiet-link mt-8">More about the studio</a>
       </div>
     </div>
   </section>
 
-  <figure class="mt-24 sm:mt-32">
-    <div class="overflow-hidden bg-sand">
-      <img
-        src="/images/materials.jpg"
-        alt="Honed travertine, folded linen, aged brass and pale oak on a plaster surface in raking sunlight."
-        width="1392"
-        height="752"
-        loading="lazy"
-        decoding="async"
-        class="h-[38vh] w-full object-cover sm:h-[52vh]"
-      />
-    </div>
+  <figure class="relative mt-24 sm:mt-32">
+    <img
+      src="/images/materials.jpg"
+      alt="Honed travertine, folded linen, aged brass and pale oak on a plaster surface in raking sunlight."
+      width="1392"
+      height="752"
+      loading="lazy"
+      decoding="async"
+      class="h-[38svh] w-full bg-sand object-cover sm:h-[52svh]"
+    />
     <figcaption
-      class="mx-auto flex max-w-[1400px] flex-wrap items-baseline justify-between gap-2 px-5 pt-3 sm:px-8"
+      class="glass absolute bottom-4 left-4 right-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-3 sm:bottom-8 sm:left-8 sm:right-auto sm:max-w-[36rem]"
     >
-      <span class="label text-ash">
-        Material study — travertine, linen, oak, brass
+      <span class="text-[0.8125rem] text-ink">
+        Material study: travertine, linen, oak, brass
       </span>
-      <span class="label num text-ash">Fig. 02</span>
+      <span class="text-[0.8125rem] text-ink/60">From the samples drawer</span>
     </figcaption>
   </figure>
 
@@ -247,8 +209,7 @@ const ticker = [...disciplines, ...disciplines];
       class="grid gap-10 bg-ink px-7 py-14 text-bone sm:px-12 sm:py-20 lg:grid-cols-12 lg:items-end"
     >
       <div class="lg:col-span-7">
-        <p class="label text-bone/45">(04) Enquiries</p>
-        <h2 class="mt-5 display-lg text-bone">
+        <h2 class="display-lg text-bone">
           Tell me about<br /> the project.
         </h2>
       </div>
@@ -258,27 +219,27 @@ const ticker = [...disciplines, ...disciplines];
           budget. If email is not your thing, WhatsApp works just as well.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a
-            href="/submit"
-            class="bg-bone px-6 py-3.5 text-[0.6875rem] uppercase tracking-[0.2em] text-ink transition-colors hover:bg-rosegold hover:text-bone"
-          >
-            Send a brief
-          </a>
+          <a href="/submit" class="action-light">Send a brief</a>
           {
             whatsappEnabled && (
               <a
-                href={whatsappLink('Hello Wynter, I would like to discuss a project.')}
+                href={whatsappLink(
+                  'Hello Wynter, I would like to discuss a project.',
+                )}
                 target="_blank"
                 rel="noopener"
-                class="border border-bone/30 px-6 py-3.5 text-[0.6875rem] uppercase tracking-[0.2em] text-bone transition-colors hover:border-bone"
+                class="action-outline-light"
               >
                 WhatsApp
               </a>
             )
           }
         </div>
-        <p class="mt-6 text-xs text-bone/40">
-          Or write to <a class="underline decoration-rosegold underline-offset-4" href={`mailto:${settings.email}`}>{settings.email}</a>
+        <p class="mt-6 text-[0.8125rem] text-bone/45">
+          Or write to <a
+            class="underline decoration-rosegold underline-offset-4 hover:text-bone"
+            href={`mailto:${settings.email}`}>{settings.email}</a
+          >
         </p>
       </div>
     </div>
