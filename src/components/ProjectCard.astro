@@ -3,16 +3,24 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  index?: number;
+  ratio?: string;
+  showSummary?: boolean;
 }
 
-const { project } = Astro.props;
-const { title, location, year, discipline, summary, tone } = project.data;
+const {
+  project,
+  index,
+  ratio = 'aspect-[4/5]',
+  showSummary = false,
+} = Astro.props;
+const { title, location, year, discipline, summary, cover, coverAlt, tone } =
+  project.data;
 
-// Placeholder plates until real photography lands. Full class strings so
-// Tailwind keeps them in the build.
+// Fallback plate if a project has no photograph yet.
 const plates: Record<string, string> = {
-  clay: 'bg-linear-to-br from-clay/30 to-sand',
-  moss: 'bg-linear-to-br from-moss/25 to-sand',
+  clay: 'bg-linear-to-br from-rosegold/35 to-sand',
+  moss: 'bg-linear-to-br from-moss/30 to-sand',
   sand: 'bg-linear-to-br from-sand to-paper',
 };
 
@@ -20,21 +28,38 @@ const plate = plates[tone] ?? plates.sand;
 ---
 
 <a href={`/projects/${project.id}`} class="group block">
+  <div class:list={['relative overflow-hidden bg-sand', ratio]}>
+    {
+      cover ? (
+        <img
+          src={cover}
+          alt={coverAlt}
+          loading="lazy"
+          decoding="async"
+          class="h-full w-full object-cover transition-transform duration-[1400ms] ease-out-quint group-hover:scale-[1.04]"
+        />
+      ) : (
+        <div class:list={['h-full w-full', plate]} />
+      )
+    }
+    <span
+      class="absolute left-0 top-0 bg-bone/85 px-3 py-1.5 text-[0.5625rem] uppercase tracking-[0.26em] text-ink"
+    >
+      {discipline}
+    </span>
+  </div>
+
   <div
-    class:list={[
-      'relative aspect-4/3 w-full overflow-hidden',
-      plate,
-    ]}
+    class="mt-4 flex items-baseline justify-between gap-4 border-t border-ink/12 pt-3"
   >
-    <span class="label absolute bottom-4 left-4">{discipline}</span>
+    <h3 class="display-md transition-colors group-hover:text-clay">{title}</h3>
+    <span class="label num shrink-0 text-ash">
+      {index ? String(index).padStart(2, '0') : year}
+    </span>
   </div>
-  <div class="mt-4 flex items-baseline justify-between gap-4">
-    <h3 class="font-display text-xl tracking-tight transition-colors group-hover:text-clay">
-      {title}
-    </h3>
-    <span class="text-xs text-ash">{year}</span>
-  </div>
-  <p class="mt-1 text-sm text-ash">
-    {location} — {summary}
+
+  <p class="mt-2 text-sm leading-relaxed text-ash">
+    {location} &middot; {year}
+    {showSummary && ` — ${summary}`}
   </p>
 </a>

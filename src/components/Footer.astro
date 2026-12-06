@@ -5,65 +5,79 @@ import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
 const year = new Date().getFullYear();
 ---
 
-<footer class="mt-24 border-t border-ink/10 bg-paper">
-  <div
-    class="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4"
-  >
-    <div class="space-y-2">
-      <p class="font-display text-lg">{site.name}</p>
-      <p class="text-sm text-ash">{site.city}</p>
+<footer class="mt-24 bg-ink text-bone">
+  <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
+    <div
+      class="grid gap-10 border-b border-bone/15 py-14 sm:grid-cols-2 lg:grid-cols-4"
+    >
+      <div class="space-y-3">
+        <p class="font-display text-2xl leading-none">{site.name}</p>
+        <p class="text-sm text-bone/60">{site.tagline}</p>
+        <p class="text-sm text-bone/45">{site.city}</p>
+      </div>
+
+      <div class="space-y-2 text-sm">
+        <p class="label text-bone/40">Studio</p>
+        <p class="text-bone/60">{site.hours}</p>
+        <a
+          class="block transition-colors hover:text-rosegold"
+          href={`tel:${site.phoneHref}`}>{site.phone}</a
+        >
+      </div>
+
+      <div class="space-y-2 text-sm">
+        <p class="label text-bone/40">Enquiries</p>
+        <a
+          class="block transition-colors hover:text-rosegold"
+          href={`mailto:${site.email}`}>{site.email}</a
+        >
+        {
+          whatsappEnabled && (
+            <a
+              class="block transition-colors hover:text-rosegold"
+              href={whatsappLink(
+                'Hello Wynter, I would like to discuss a project.',
+              )}
+              target="_blank"
+              rel="noopener"
+            >
+              WhatsApp
+            </a>
+          )
+        }
+        <a
+          class="block transition-colors hover:text-rosegold"
+          href={site.instagram}
+          target="_blank"
+          rel="noopener">{site.instagramHandle}</a
+        >
+      </div>
+
+      <div class="space-y-2 text-sm">
+        <p class="label text-bone/40">Start</p>
+        <a class="block transition-colors hover:text-rosegold" href="/submit">
+          Send a project brief
+        </a>
+        <p class="text-bone/45">Replies within two working days.</p>
+      </div>
     </div>
 
-    <div class="space-y-2 text-sm">
-      <p class="label">Studio</p>
-      <p class="text-ash">{site.hours}</p>
-      <a class="block text-ink hover:text-clay" href={`tel:${site.phoneHref}`}>
-        {site.phone}
-      </a>
-    </div>
-
-    <div class="space-y-2 text-sm">
-      <p class="label">Enquiries</p>
-      <a class="block text-ink hover:text-clay" href={`mailto:${site.email}`}>
-        {site.email}
-      </a>
-      {
-        whatsappEnabled && (
-          <a
-            class="block text-ink hover:text-clay"
-            href={whatsappLink('Hello Wynter, I would like to discuss a project.')}
-            target="_blank"
-            rel="noopener"
-          >
-            WhatsApp
-          </a>
-        )
-      }
-      <a
-        class="block text-ink hover:text-clay"
-        href={site.instagram}
-        target="_blank"
-        rel="noopener"
+    <div class="py-10">
+      <p class="label text-bone/35">Architecture &amp; Interiors</p>
+      <p
+        class="mt-4 font-display text-[clamp(2.9rem,13vw,11rem)] leading-[0.82] tracking-[-0.03em]"
       >
-        Instagram
-      </a>
-    </div>
-
-    <div class="space-y-2 text-sm">
-      <p class="label">Start</p>
-      <a class="block text-ink hover:text-clay" href="/submit">
-        Send a project brief
-      </a>
-      <p class="text-ash">Replies within two working days.</p>
+        Wynter <span class="italic text-rosegold">Rosegold</span>
+      </p>
     </div>
   </div>
 
-  <div class="border-t border-ink/10">
+  <div class="border-t border-bone/15">
     <div
-      class="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-6 text-xs text-ash sm:flex-row sm:justify-between"
+      class="mx-auto flex max-w-[1400px] flex-col gap-2 px-5 py-6 text-[0.625rem] uppercase tracking-[0.2em] text-bone/40 sm:flex-row sm:items-center sm:justify-between sm:px-8"
     >
-      <p>&copy; {year} {site.name}. All rights reserved.</p>
-      <p>Architecture, interiors and project delivery.</p>
+      <p>&copy; {year} {site.name}</p>
+      <p>Architecture, interiors and project delivery</p>
     </div>
   </div>
 </footer>

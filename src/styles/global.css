@@ -1,19 +1,21 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bone: #f7f3ed;
-  --color-paper: #fffdf9;
-  --color-ink: #1b1917;
-  --color-ash: #5f5a52;
-  --color-sand: #e8dfd2;
-  --color-clay: #b07a5e;
-  --color-moss: #4b5043;
+  --color-bone: #f3efe6;
+  --color-paper: #faf8f2;
+  --color-ink: #17140f;
+  --color-ash: #6c655a;
+  --color-sand: #e4dbc9;
+  --color-rosegold: #a97a63;
+  --color-clay: #8a5c46;
+  --color-moss: #3c4338;
 
-  --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino,
-    Georgia, serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", "Iowan Old Style", Palatino, Georgia,
+    serif;
+  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
 
-  --tracking-wider: 0.16em;
+  --ease-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
@@ -22,26 +24,112 @@
     scroll-behavior: smooth;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
     background-color: var(--color-bone);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
   }
 
   ::selection {
     background-color: var(--color-sand);
+    color: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-clay);
+    outline: 2px solid var(--color-rosegold);
     outline-offset: 3px;
   }
 }
 
+/* Small caps eyebrow. Colour is set per use so it can sit on light or dark. */
 @utility label {
   font-size: 0.6875rem;
-  letter-spacing: var(--tracking-wider);
+  line-height: 1.1;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--color-ash);
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+}
+
+@utility display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(2.9rem, 7.2vw, 6.75rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+@utility display-lg {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.2vw, 3.7rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+
+@utility display-md {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.3vw, 2.15rem);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+/* Endless discipline ticker. The track holds two identical halves so a
+   -50% shift loops seamlessly. */
+@keyframes wr-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.wr-marquee {
+  animation: wr-drift 52s linear infinite;
+}
+
+.wr-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr-marquee {
+    animation: none;
+  }
+}
+
+/* Reveal on scroll, only where scripts and motion are both welcome, so the
+   page is never left blank without JS. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+    transition:
+      opacity 900ms var(--ease-out-quint),
+      transform 900ms var(--ease-out-quint);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
 }

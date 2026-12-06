@@ -3,71 +3,150 @@ import Site from '../../layouts/Site.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
-  return projects.map((project) => ({
+  const projects = (await getCollection('projects')).sort(
+    (a, b) => a.data.order - b.data.order,
+  );
+
+  return projects.map((project, i) => ({
     params: { slug: project.id },
-    props: { project },
+    props: {
+      project,
+      next: projects[(i + 1) % projects.length],
+    },
   }));
 }
 
-const { project } = Astro.props;
+const { project, next } = Astro.props;
 const { Content } = await render(project);
-const { title, location, year, discipline, summary, tone } = project.data;
+const {
+  title,
+  location,
+  year,
+  discipline,
+  summary,
+  cover,
+  coverAlt,
+  gallery,
+  tone,
+} = project.data;
 
 const plates: Record<string, string> = {
-  clay: 'bg-linear-to-br from-clay/30 to-sand',
-  moss: 'bg-linear-to-br from-moss/25 to-sand',
+  clay: 'bg-linear-to-br from-rosegold/35 to-sand',
+  moss: 'bg-linear-to-br from-moss/30 to-sand',
   sand: 'bg-linear-to-br from-sand to-paper',
 };
 ---
 
 <Site title={title} description={summary}>
-  <article class="mx-auto max-w-6xl px-6 pt-16 sm:pt-20">
-    <div class:list={['aspect-21/9 w-full overflow-hidden', plates[tone] ?? plates.sand]}>
-    </div>
+  <article>
+    <header class="mx-auto max-w-[1400px] px-5 pt-10 sm:px-8 sm:pt-14">
+      <a href="/projects" class="label text-ash transition-colors hover:text-ink">
+        <span aria-hidden="true">&#8592;</span> All projects
+      </a>
 
-    <header class="mt-10 max-w-3xl">
-      <p class="label">{discipline}</p>
-      <h1 class="mt-4 font-display text-4xl leading-tight tracking-tight sm:text-5xl">
-        {title}
-      </h1>
-      <p class="mt-4 text-base text-ash">{summary}</p>
+      <div class="mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-8">
+          <p class="label text-ash">{discipline} &middot; {year}</p>
+          <h1 class="mt-4 display-xl">{title}</h1>
+        </div>
+        <p
+          class="max-w-md text-[0.9375rem] leading-relaxed text-ash lg:col-span-4 lg:pb-2"
+        >
+          {summary}
+        </p>
+      </div>
     </header>
 
-    <dl
-      class="mt-10 grid max-w-3xl gap-6 border-y border-ink/10 py-6 text-sm sm:grid-cols-3"
-    >
-      <div>
-        <dt class="label">Location</dt>
-        <dd class="mt-1">{location}</dd>
-      </div>
-      <div>
-        <dt class="label">Year</dt>
-        <dd class="mt-1">{year}</dd>
-      </div>
-      <div>
-        <dt class="label">Discipline</dt>
-        <dd class="mt-1">{discipline}</dd>
-      </div>
-    </dl>
+    <figure class="mt-10 sm:mt-14">
+      {
+        cover ? (
+          <img
+            src={cover}
+            alt={coverAlt}
+            width="1184"
+            height="880"
+            class="h-[48vh] w-full object-cover sm:h-[70vh]"
+          />
+        ) : (
+          <div class:list={['h-[48vh] w-full sm:h-[70vh]', plates[tone] ?? plates.sand]} />
+        )
+      }
+    </figure>
 
-    <div class="mt-10 max-w-2xl space-y-5 text-base leading-relaxed">
-      <Content />
-    </div>
+    <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
+      <dl
+        class="mt-10 grid gap-6 border-y border-ink/12 py-6 text-sm sm:grid-cols-3"
+      >
+        <div>
+          <dt class="label text-ash">Location</dt>
+          <dd class="mt-2.5">{location}</dd>
+        </div>
+        <div>
+          <dt class="label text-ash">Year</dt>
+          <dd class="mt-2.5 num">{year}</dd>
+        </div>
+        <div>
+          <dt class="label text-ash">Discipline</dt>
+          <dd class="mt-2.5">{discipline}</dd>
+        </div>
+      </dl>
 
-    <div class="mt-16 flex flex-wrap items-center gap-4 border-t border-ink/10 pt-8">
-      <a
-        href="/projects"
-        class="text-xs uppercase tracking-[0.16em] text-ash hover:text-ink"
-      >
-        All projects
-      </a>
-      <a
-        href="/submit"
-        class="border border-ink bg-ink px-6 py-3 text-xs uppercase tracking-[0.16em] text-bone transition-colors hover:bg-transparent hover:text-ink"
-      >
-        Start a project like this
-      </a>
+      <div class="grid gap-10 pb-6 pt-12 lg:grid-cols-12 lg:gap-16">
+        <p class="label text-ash lg:col-span-3">The project</p>
+        <div
+          class="space-y-6 text-[1.0625rem] leading-[1.75] text-ink/85 lg:col-span-7 [&>p:first-of-type]:font-display [&>p:first-of-type]:text-[1.6rem] [&>p:first-of-type]:leading-[1.25] [&>p:first-of-type]:text-ink"
+        >
+          <Content />
+        </div>
+      </div>
+
+      {
+        gallery.length > 0 && (
+          <div class="grid gap-6 pb-4 sm:grid-cols-2">
+            {gallery.map((shot) => (
+              <figure>
+                <div class="aspect-[4/3] overflow-hidden bg-sand">
+                  <img
+                    src={shot.src}
+                    alt={shot.alt}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                </div>
+              </figure>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="mt-16 border-t border-ink/12 pt-8">
+        <p class="label text-ash">Next project</p>
+        <a
+          href={`/projects/${next.id}`}
+          class="group mt-4 flex items-baseline justify-between gap-6"
+        >
+          <h2 class="display-lg transition-colors group-hover:text-clay">
+            {next.data.title}
+          </h2>
+          <span class="text-xl text-ash" aria-hidden="true">&#8594;</span>
+        </a>
+      </div>
+
+      <div class="mt-14 flex flex-wrap items-center gap-4">
+        <a
+          href="/submit"
+          class="bg-ink px-6 py-3.5 text-[0.6875rem] uppercase tracking-[0.2em] text-bone transition-colors hover:bg-clay"
+        >
+          Start a project like this
+        </a>
+        <a
+          href="/projects"
+          class="label border-b border-ink/30 pb-1 text-ink transition-colors hover:border-clay hover:text-clay"
+        >
+          All projects
+        </a>
+      </div>
     </div>
   </article>
 </Site>

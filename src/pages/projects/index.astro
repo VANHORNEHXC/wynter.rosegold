@@ -6,26 +6,56 @@ import { getCollection } from 'astro:content';
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order,
 );
+
+const spans = [
+  'lg:col-span-7',
+  'lg:col-span-5 lg:mt-24',
+  'lg:col-span-6',
+  'lg:col-span-6 lg:mt-24',
+];
+const ratios = [
+  'aspect-[4/3]',
+  'aspect-[4/5]',
+  'aspect-[16/11]',
+  'aspect-[4/5]',
+];
 ---
 
 <Site
   title="Work"
   description="Selected residential, interior and adaptive reuse projects."
 >
-  <section class="mx-auto max-w-6xl px-6 pt-16 sm:pt-24">
-    <p class="label">Projects</p>
-    <h1 class="mt-4 max-w-2xl font-display text-3xl tracking-tight sm:text-5xl">
-      Selected work
-    </h1>
-    <p class="mt-6 max-w-xl text-base leading-relaxed text-ash">
-      Houses, interiors and conversions. Photographs are added as each project
-      is published — the drawn record sits alongside them.
-    </p>
+  <section class="mx-auto max-w-[1400px] px-5 pt-12 sm:px-8 sm:pt-16">
+    <p class="label text-ash">(02) Projects</p>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-12 lg:items-end">
+      <h1 class="display-xl lg:col-span-7" data-reveal>
+        Selected <span class="italic text-clay">work</span>.
+      </h1>
+      <p
+        class="text-[0.9375rem] leading-relaxed text-ash lg:col-span-5 lg:pb-2"
+        data-reveal
+        style="--reveal-delay: 140ms"
+      >
+        Houses, interiors and conversions. Photographs are added as each project
+        is published — the drawn record sits alongside them.
+      </p>
+    </div>
   </section>
 
-  <section class="mx-auto max-w-6xl px-6 pt-14">
-    <div class="grid gap-12 sm:grid-cols-2 lg:grid-cols-3">
-      {projects.map((project) => <ProjectCard project={project} />)}
+  <section class="mx-auto max-w-[1400px] px-5 pb-10 pt-16 sm:px-8 sm:pt-20">
+    <div class="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-12">
+      {
+        projects.map((project, i) => (
+          <div class:list={['sm:col-span-1', spans[i % spans.length]]} data-reveal>
+            <ProjectCard
+              project={project}
+              index={i + 1}
+              ratio={ratios[i % ratios.length]}
+            />
+          </div>
+        ))
+      }
     </div>
   </section>
 </Site>

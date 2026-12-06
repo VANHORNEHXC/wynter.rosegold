@@ -12,26 +12,34 @@ const isActive = (href: string) =>
   path === href || path.startsWith(`${href}/`);
 ---
 
-<header class="border-b border-ink/10">
+<header
+  class="sticky top-0 z-40 border-b border-ink/10 bg-bone/80 backdrop-blur-md"
+>
   <div
-    class="mx-auto flex max-w-6xl items-baseline justify-between gap-6 px-6 py-6 sm:py-8"
+    class="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8 sm:py-4"
   >
-    <a href="/" class="group flex items-baseline gap-3">
-      <span class="font-display text-xl tracking-tight text-ink sm:text-2xl">
+    <a href="/" class="group flex flex-col">
+      <span
+        class="font-display text-[1.4rem] leading-none tracking-tight text-ink transition-colors group-hover:text-clay sm:text-[1.6rem]"
+      >
         {site.name}
       </span>
-      <span class="label hidden sm:inline">{site.tagline}</span>
+      <span
+        class="mt-1.5 hidden text-[0.5rem] uppercase tracking-[0.34em] text-ash sm:block"
+      >
+        Architecture &amp; Interiors
+      </span>
     </a>
 
-    <nav aria-label="Primary" class="flex items-baseline gap-6 text-sm">
+    <nav aria-label="Primary" class="flex items-center gap-5 sm:gap-8">
       {
         links.map((link) => (
           <a
             href={link.href}
             aria-current={isActive(link.href) ? 'page' : undefined}
             class:list={[
-              'text-ink/70 transition-colors hover:text-ink',
-              isActive(link.href) && 'text-ink underline decoration-clay decoration-2 underline-offset-8',
+              'label transition-colors hover:text-ink',
+              isActive(link.href) ? 'text-ink' : 'text-ash',
             ]}
           >
             {link.label}
@@ -39,10 +47,19 @@ const isActive = (href: string) =>
         ))
       }
       <a
-        href="/submit"
-        class="border border-ink bg-ink px-4 py-2 text-xs uppercase tracking-[0.16em] text-bone transition-colors hover:bg-transparent hover:text-ink"
+        href={site.instagram}
+        target="_blank"
+        rel="noopener"
+        class="label hidden text-ash transition-colors hover:text-ink md:block"
       >
-        Start a project
+        Instagram
+      </a>
+      <a
+        href="/submit"
+        class="bg-ink px-4 py-2.5 text-[0.625rem] uppercase tracking-[0.2em] text-bone transition-colors hover:bg-clay sm:px-5"
+      >
+        <span class="sm:hidden">Brief</span>
+        <span class="hidden sm:inline">Start a project</span>
       </a>
     </nav>
   </div>
