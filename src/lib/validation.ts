@@ -9,20 +9,23 @@ export const projectTypes = [
 ] as const;
 
 export const budgetBands = [
-  'Under 100k',
-  '100k - 250k',
-  '250k - 500k',
-  '500k - 1m',
-  'Over 1m',
+  '$1,000–$2,500',
+  '$2,500–$5,000',
+  '$5,000–$10,000',
+  '$10,000–$15,000',
+  '$15,000–$20,000',
+  '$20,000+',
   'Not sure yet',
 ] as const;
 
 export const timelines = [
   'As soon as possible',
+  'Within 1 week',
+  'Within 15 days',
+  'Within 1 month',
   'Within 3 months',
-  '3 - 6 months',
-  '6 - 12 months',
-  'Just exploring',
+  'Within 6 months',
+  'Within 1 year',
 ] as const;
 
 const optionalText = (max: number) =>

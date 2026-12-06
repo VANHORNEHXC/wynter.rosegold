@@ -79,7 +79,7 @@ const sentRef = Astro.url.searchParams.get('ref');
         <section class="brief-step" data-step aria-labelledby="step-budget" hidden>
           <span class="brief-kicker">04 / Budget</span>
           <h2 id="step-budget" tabindex="-1">Do you have a budget range?</h2>
-          <p class="brief-hint">Choose one if you know it. You can leave this open.</p>
+          <p class="brief-hint">Amounts in USD. Choose one if you know it, or leave this open.</p>
           <fieldset class="brief-choices brief-choices--grid">
             <legend class="sr-only">Budget range</legend>
             {budgetBands.map((band, index) => <label class="brief-choice">
