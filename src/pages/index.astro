@@ -5,6 +5,7 @@ import { getProjects } from '../lib/projects';
 import { getSettings } from '../lib/settings';
 import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
 import { imageWebpSet } from '../lib/images';
+import { services } from '../lib/services';
 
 const projects = await getProjects();
 const settings = await getSettings();
@@ -19,21 +20,6 @@ const spans = [
   'lg:col-span-6 lg:col-start-4 lg:-mt-4',
 ];
 const ratios = ['aspect-[4/3]', 'aspect-[4/5]', 'aspect-[16/11]'];
-
-const capabilities = [
-  {
-    title: 'Architecture',
-    body: 'New houses, additions, and the quiet structural work that makes an old building usable again.',
-  },
-  {
-    title: 'Interiors',
-    body: 'Plans, joinery, materials and light, resolved together rather than applied at the end.',
-  },
-  {
-    title: 'Delivery',
-    body: 'Documentation, consultants and site attendance, so what was drawn is what gets built.',
-  },
-];
 
 const disciplines = [
   'New houses',
@@ -176,7 +162,7 @@ const ticker = [...disciplines, ...disciplines];
 
         <div class="mt-12">
           {
-            capabilities.map((item) => (
+            services.map((item) => (
               <div
                 class="grid gap-2 border-t border-ink/10 py-6 sm:grid-cols-[1fr_1.3fr] sm:gap-8"
                 data-reveal

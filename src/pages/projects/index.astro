@@ -1,22 +1,10 @@
 ---
 import Site from '../../layouts/Site.astro';
-import ProjectCard from '../../components/ProjectCard.astro';
 import { getProjects } from '../../lib/projects';
+import { imageWebpSet } from '../../lib/images';
+import { services } from '../../lib/services';
 
 const projects = await getProjects();
-
-const spans = [
-  'lg:col-span-7',
-  'lg:col-span-5 lg:mt-24',
-  'lg:col-span-6',
-  'lg:col-span-6 lg:mt-24',
-];
-const ratios = [
-  'aspect-[4/3]',
-  'aspect-[4/5]',
-  'aspect-[16/11]',
-  'aspect-[4/5]',
-];
 ---
 
 <Site
@@ -31,26 +19,197 @@ const ratios = [
         data-reveal
         style="--reveal-delay: 140ms"
       >
-        {projects.length} projects so far, photographed as each one finishes.
+        {projects.length > 0
+          ? `${projects.length} projects so far, photographed as each one finishes.`
+          : 'New work will appear here as each project finishes.'}
       </p>
     </div>
   </section>
 
-  <section class="mx-auto max-w-[1400px] px-5 pb-10 pt-16 sm:px-8 sm:pt-20">
-    <div
-      class="mt-6 grid gap-x-8 gap-y-14 border-t border-ink/10 pt-10 sm:grid-cols-2 lg:grid-cols-12"
-    >
+  <section class="mx-auto max-w-[1400px] px-5 pb-6 pt-16 sm:px-8 sm:pt-20">
+    <div class="grid gap-10 border-t border-ink/10 pt-7 lg:grid-cols-12 lg:gap-10">
+      <aside class="lg:col-span-3">
+        <div class="glass p-5 lg:sticky lg:top-8">
+          <p class="label text-ash">Work index</p>
+          {
+            projects.length > 0 && (
+              <nav aria-label="Project index" class="mt-5 border-t border-ink/10">
+                {projects.map((project, i) => (
+                  <a
+                    href={`#project-${project.slug}`}
+                    data-project-index
+                    aria-current={i === 0 ? 'location' : undefined}
+                    class="project-index-link grid grid-cols-[2rem_1fr] items-baseline gap-3 border-b border-ink/10 py-3 text-ash transition-colors hover:text-ink"
+                  >
+                    <span class="num text-sm">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="text-sm">{project.title}</span>
+                  </a>
+                ))}
+              </nav>
+            )
+          }
+          <p class="mt-8 max-w-[24ch] text-sm leading-relaxed text-ash">
+            Each project begins with its site, the people who will use it, and the
+            details that make it last.
+          </p>
+        </div>
+      </aside>
+
+      <div class="space-y-16 lg:col-span-9 lg:space-y-20">
+        {
+          projects.map((project, i) => (
+            <article
+              id={`project-${project.slug}`}
+              data-project-section
+              class="scroll-mt-6 border-b border-ink/10 pb-7"
+            >
+              <a href={`/projects/${project.slug}`} class="group block">
+                <div class="relative aspect-[4/3] overflow-hidden bg-sand sm:aspect-[16/11]">
+                  {project.cover ? (
+                    <picture class="block h-full w-full">
+                      {imageWebpSet(project.cover) && (
+                        <source
+                          type="image/webp"
+                          srcset={imageWebpSet(project.cover)}
+                          sizes="(min-width: 1024px) 70vw, 100vw"
+                        />
+                      )}
+                      <img
+                        src={project.cover}
+                        alt={project.coverAlt}
+                        width="1600"
+                        height="1189"
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                        fetchpriority={i === 0 ? 'high' : undefined}
+                        decoding="async"
+                        class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02] motion-reduce:transition-none"
+                      />
+                    </picture>
+                  ) : (
+                    <div class="h-full w-full bg-sand" />
+                  )}
+                  <span class="action pointer-events-none absolute bottom-4 right-4 sm:bottom-6 sm:right-6">
+                    View project <span aria-hidden="true">↗</span>
+                  </span>
+                </div>
+                <div class="grid gap-4 pt-5 sm:grid-cols-[2.5rem_1fr_auto] sm:items-baseline sm:gap-6">
+                  <span class="num text-sm text-ash">{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    <h2 class="display-md transition-colors group-hover:text-clay">
+                      {project.title}
+                    </h2>
+                    <p class="mt-2 max-w-2xl text-sm leading-relaxed text-ash">
+                      {project.summary}
+                    </p>
+                  </div>
+                  <p class="num text-sm text-ash">
+                    {project.discipline} / {project.location} / {project.year}
+                  </p>
+                </div>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-24 bg-ink text-bone sm:mt-32" aria-labelledby="services-heading">
+    <div class="mx-auto max-w-[1400px] px-5 sm:px-8">
+      <div class="grid gap-8 py-14 sm:py-20 lg:grid-cols-12 lg:items-end">
+        <div class="lg:col-span-7">
+          <p class="label mb-5 text-bone/70">Services</p>
+          <h2 id="services-heading" class="display-lg text-bone">What we do.</h2>
+        </div>
+        <div class="lg:col-span-5">
+          <p class="max-w-md text-base leading-relaxed text-bone/70">
+            From the first plan to the final site visit, the same care carries
+            through each stage of the work.
+          </p>
+          <a href="/submit" class="action-light mt-6">Start a project</a>
+        </div>
+      </div>
+
       {
-        projects.map((project, i) => (
-          <div class:list={['sm:col-span-1', spans[i % spans.length]]} data-reveal>
-            <ProjectCard
-              project={project}
-              ratio={ratios[i % ratios.length]}
-              as="h2"
-            />
-          </div>
+        services.map((service, i) => (
+          <article class="grid border-t border-bone/20 lg:grid-cols-12">
+            <div class="flex flex-col justify-between py-10 lg:col-span-5 lg:min-h-[34rem] lg:pr-12 lg:py-12">
+              <span class="num text-sm text-bone/60">{String(i + 1).padStart(2, '0')}</span>
+              <div class="mt-12 lg:mt-0">
+                <h3 class="display-lg text-bone">{service.title}</h3>
+                <p class="mt-5 max-w-md text-base leading-relaxed text-bone/70">
+                  {service.body}
+                </p>
+                <ul class="mt-8 grid gap-2 border-t border-bone/20 pt-5 text-sm text-bone/70 sm:grid-cols-2">
+                  {service.details.map((detail) => <li>{detail}</li>)}
+                </ul>
+              </div>
+            </div>
+            <div class="aspect-[4/3] overflow-hidden bg-moss lg:col-span-7 lg:aspect-auto lg:h-[34rem]">
+              <picture class="block h-full w-full">
+                <source
+                  type="image/webp"
+                  srcset={imageWebpSet(service.image)}
+                  sizes="(min-width: 1024px) 55vw, 100vw"
+                />
+                <img
+                  src={service.image}
+                  alt={service.imageAlt}
+                  width={service.imageWidth}
+                  height={service.imageHeight}
+                  loading="lazy"
+                  decoding="async"
+                  class="h-full w-full object-cover"
+                />
+              </picture>
+            </div>
+          </article>
         ))
       }
     </div>
   </section>
+
+  <script>
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-project-section]'));
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-project-index]'));
+
+    if (sections.length > 0) {
+      let frame = 0;
+      const updateActive = () => {
+        const threshold = window.innerHeight * 0.35;
+        let active = sections[0];
+
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top > threshold) break;
+          active = section;
+        }
+
+        for (const link of links) {
+          if (link.hash === `#${active.id}`) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        }
+      };
+      const scheduleUpdate = () => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          updateActive();
+        });
+      };
+
+      window.addEventListener('scroll', scheduleUpdate, { passive: true });
+      window.addEventListener('resize', scheduleUpdate);
+      scheduleUpdate();
+    }
+  </script>
+
+  <style>
+    .project-index-link[aria-current='location'] {
+      color: var(--color-ink);
+      font-weight: 600;
+    }
+  </style>
 </Site>

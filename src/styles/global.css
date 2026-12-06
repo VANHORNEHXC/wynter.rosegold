@@ -138,19 +138,26 @@ body::after {
   min-width: 0;
 }
 
-/* One filled control per page, one outlined beside it, everything else a
-   typographic link. 44px tall so it is a real target on a phone. */
+/* Glass controls keep a solid-color fallback and a 44px touch target. */
 @utility action {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-ink);
-  color: var(--color-bone);
+  gap: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--color-ink) 18%, transparent);
+  border-radius: 0.25rem;
+  background-color: var(--color-bone);
+  box-shadow: 0 6px 20px color-mix(in oklab, var(--color-ink) 9%, transparent);
+  color: var(--color-ink);
   padding: 0 1.5rem;
   font-size: 0.875rem;
   line-height: 1;
-  transition: background-color 160ms var(--ease-out-quint);
+  transition:
+    background-color 180ms var(--ease-out-quint),
+    border-color 180ms var(--ease-out-quint),
+    box-shadow 180ms var(--ease-out-quint),
+    transform 180ms var(--ease-out-quint);
 }
 
 @utility action-light {
@@ -158,12 +165,20 @@ body::after {
   min-height: 44px;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-bone);
-  color: var(--color-ink);
+  gap: 0.5rem;
+  border: 1px solid color-mix(in oklab, var(--color-bone) 38%, transparent);
+  border-radius: 0.25rem;
+  background-color: color-mix(in oklab, var(--color-bone) 18%, transparent);
+  box-shadow: 0 6px 20px color-mix(in oklab, var(--color-ink) 18%, transparent);
+  color: var(--color-bone);
   padding: 0 1.5rem;
   font-size: 0.875rem;
   line-height: 1;
-  transition: background-color 160ms var(--ease-out-quint);
+  transition:
+    background-color 180ms var(--ease-out-quint),
+    border-color 180ms var(--ease-out-quint),
+    box-shadow 180ms var(--ease-out-quint),
+    transform 180ms var(--ease-out-quint);
 }
 
 @utility action-outline {
@@ -215,20 +230,25 @@ body::after {
 }
 
 .action:hover {
-  background-color: var(--color-clay);
+  border-color: color-mix(in oklab, var(--color-ink) 28%, transparent);
+  background-color: color-mix(in oklab, var(--color-bone) 92%, transparent);
+  box-shadow: 0 10px 26px color-mix(in oklab, var(--color-ink) 13%, transparent);
+  transform: translateY(-2px);
 }
 
 .action:active {
-  background-color: var(--color-moss);
+  transform: translateY(0);
 }
 
 .action-light:hover {
-  background-color: var(--color-sand);
+  background-color: color-mix(in oklab, var(--color-bone) 28%, transparent);
+  border-color: color-mix(in oklab, var(--color-bone) 55%, transparent);
+  box-shadow: 0 10px 26px color-mix(in oklab, var(--color-ink) 24%, transparent);
+  transform: translateY(-2px);
 }
 
 .action-light:active {
-  background-color: var(--color-rosegold);
-  color: var(--color-bone);
+  transform: translateY(0);
 }
 
 .action-outline:hover {
@@ -299,27 +319,52 @@ body::after {
   }
 }
 
-/* Glass. Used only where a photograph sits behind the plate, so the blur has
-   something to do: the two figure captions and the project labels. Neutral
-tint, hairline edge, no glow, no highlight, square corners like the rest. */
+/* Translucent plates sit above project photography and behind the work index. */
 .glass {
-  background-color: color-mix(in oklab, var(--color-bone) 96%, transparent);
-  border: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
+  background-color: var(--color-bone);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 13%, transparent);
+  box-shadow: 0 10px 28px color-mix(in oklab, var(--color-ink) 9%, transparent);
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
-    background-color: color-mix(in oklab, var(--color-bone) 80%, transparent);
-    -webkit-backdrop-filter: blur(12px) saturate(1.04);
-    backdrop-filter: blur(12px) saturate(1.04);
+    background-color: color-mix(in oklab, var(--color-bone) 76%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(1.12);
+    backdrop-filter: blur(16px) saturate(1.12);
+  }
+
+  .action,
+  .action-light {
+    -webkit-backdrop-filter: blur(14px) saturate(1.12);
+    backdrop-filter: blur(14px) saturate(1.12);
+  }
+
+  .action {
+    background-color: color-mix(in oklab, var(--color-bone) 76%, transparent);
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass {
+  .glass,
+  .action {
     background-color: var(--color-bone);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  .action-light {
+    background-color: var(--color-bone);
+    color: var(--color-ink);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action,
+  .action-light {
+    transition: none;
+    transform: none;
   }
 }
 
