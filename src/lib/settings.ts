@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { getDb } from './db';
 import { siteSettings } from './schema';
 import { site } from './site';
+import { isSampleImage } from './media';
 
 export type StudioSettings = {
   name: string;
@@ -14,6 +15,31 @@ export type StudioSettings = {
   instagram: string;
   instagramHandle: string;
   hours: string;
+  homeHeadline: string;
+  homeIntro: string;
+  homeStudioHeadline: string;
+  homeStudioBody: string;
+  homeHeroImage: string;
+  homeHeroAlt: string;
+  homeHeroVideo: string;
+  homeHeroCaption: string;
+  homeStudioImage: string;
+  homeStudioAlt: string;
+  homeMaterialsImage: string;
+  homeMaterialsAlt: string;
+  homeMaterialsCaption: string;
+  serviceArchitectureImage: string;
+  serviceArchitectureAlt: string;
+  serviceArchitectureTitle: string;
+  serviceArchitectureBody: string;
+  serviceInteriorsImage: string;
+  serviceInteriorsAlt: string;
+  serviceInteriorsTitle: string;
+  serviceInteriorsBody: string;
+  serviceDeliveryImage: string;
+  serviceDeliveryAlt: string;
+  serviceDeliveryTitle: string;
+  serviceDeliveryBody: string;
 };
 
 /** Fields the admin may edit. `phoneHref` is derived when saving. */
@@ -27,6 +53,31 @@ export const editableSettings = [
   'instagram',
   'instagramHandle',
   'hours',
+  'homeHeadline',
+  'homeIntro',
+  'homeStudioHeadline',
+  'homeStudioBody',
+  'homeHeroImage',
+  'homeHeroAlt',
+  'homeHeroVideo',
+  'homeHeroCaption',
+  'homeStudioImage',
+  'homeStudioAlt',
+  'homeMaterialsImage',
+  'homeMaterialsAlt',
+  'homeMaterialsCaption',
+  'serviceArchitectureImage',
+  'serviceArchitectureAlt',
+  'serviceArchitectureTitle',
+  'serviceArchitectureBody',
+  'serviceInteriorsImage',
+  'serviceInteriorsAlt',
+  'serviceInteriorsTitle',
+  'serviceInteriorsBody',
+  'serviceDeliveryImage',
+  'serviceDeliveryAlt',
+  'serviceDeliveryTitle',
+  'serviceDeliveryBody',
 ] as const;
 
 export type EditableSetting = (typeof editableSettings)[number];
@@ -53,10 +104,23 @@ export async function getSettings(): Promise<StudioSettings> {
 
     const merged: StudioSettings = { ...defaultSettings };
     for (const row of rows) {
-      if (row.key in merged && row.value !== '') {
-        merged[row.key as keyof StudioSettings] = row.value;
+      if (row.key in merged) {
+        merged[row.key as keyof StudioSettings] = isSampleImage(row.value) ? '' : row.value;
       }
     }
+    const retired = new Set(rows.filter((row) => isSampleImage(row.value)).map((row) => row.key));
+    if (retired.has('homeHeroImage')) {
+      merged.homeHeroAlt = '';
+      merged.homeHeroCaption = '';
+    }
+    if (retired.has('homeStudioImage')) merged.homeStudioAlt = '';
+    if (retired.has('homeMaterialsImage')) {
+      merged.homeMaterialsAlt = '';
+      merged.homeMaterialsCaption = '';
+    }
+    if (retired.has('serviceArchitectureImage')) merged.serviceArchitectureAlt = '';
+    if (retired.has('serviceInteriorsImage')) merged.serviceInteriorsAlt = '';
+    if (retired.has('serviceDeliveryImage')) merged.serviceDeliveryAlt = '';
     return merged;
   } catch (error) {
     console.error('[settings] could not read, using file defaults', error);

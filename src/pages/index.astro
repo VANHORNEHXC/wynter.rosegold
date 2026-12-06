@@ -4,11 +4,15 @@ import ProjectCard from '../components/ProjectCard.astro';
 import { getProjects } from '../lib/projects';
 import { getSettings } from '../lib/settings';
 import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
-import { imageWebpSet } from '../lib/images';
 import { services } from '../lib/services';
 
 const projects = await getProjects();
 const settings = await getSettings();
+const serviceText = [
+  { title: settings.serviceArchitectureTitle, body: settings.serviceArchitectureBody },
+  { title: settings.serviceInteriorsTitle, body: settings.serviceInteriorsBody },
+  { title: settings.serviceDeliveryTitle, body: settings.serviceDeliveryBody },
+];
 
 const selected = projects.filter((project) => project.featured);
 const shown = (selected.length > 0 ? selected : projects).slice(0, 3);
@@ -37,9 +41,7 @@ const ticker = [...disciplines, ...disciplines];
   <section class="mx-auto max-w-[1400px] px-5 pt-14 sm:px-8 sm:pt-20">
     <div class="grid gap-10 lg:grid-cols-12 lg:items-end">
       <div class="lg:col-span-8">
-        <h1 class="display-xl" data-reveal>
-          Houses that<br /> hold a life.
-        </h1>
+        <h1 class="display-xl whitespace-pre-line" data-reveal>{settings.homeHeadline}</h1>
       </div>
       <div
         class="lg:col-span-4 lg:pb-2"
@@ -47,7 +49,7 @@ const ticker = [...disciplines, ...disciplines];
         style="--reveal-delay: 140ms"
       >
         <p class="text-base leading-relaxed text-ash">
-          The plan starts with how you live, not the other way round.
+          {settings.homeIntro}
         </p>
         <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
           <a href="/submit" class="action">Start a project</a>
@@ -72,26 +74,43 @@ const ticker = [...disciplines, ...disciplines];
   </section>
 
   <figure class="relative mt-14 sm:mt-20">
-    <picture class="block">
-      <source type="image/webp" srcset={imageWebpSet('/images/hero.jpg')} sizes="100vw" />
-      <img
-        src="/images/hero.jpg"
-        alt="A living room in late afternoon light with lime-washed walls, a linen sofa and a tall opening onto a planted courtyard."
-        width="1600"
-        height="864"
-        fetchpriority="high"
-        decoding="async"
+    {settings.homeHeroVideo ? (
+      <video
+        id="home-hero-video"
+        src={settings.homeHeroVideo}
+        poster={settings.homeHeroImage}
+        aria-label={settings.homeHeroAlt}
+        muted
+        loop
+        playsinline
+        preload="metadata"
         class="h-[54svh] w-full bg-sand object-cover sm:h-[68svh] lg:h-[76svh]"
       />
-    </picture>
-    <figcaption
+    ) : settings.homeHeroImage ? (
+      <picture class="block">
+        <img
+          src={settings.homeHeroImage}
+          alt={settings.homeHeroAlt}
+          width="1600"
+          height="864"
+          fetchpriority="high"
+          decoding="async"
+          class="h-[54svh] w-full bg-sand object-cover sm:h-[68svh] lg:h-[76svh]"
+        />
+      </picture>
+    ) : (
+      <div class="h-[54svh] w-full bg-sand sm:h-[68svh] lg:h-[76svh]" />
+    )}
+    {settings.homeHeroVideo && (
+      <button id="home-video-toggle" type="button" style="display:none" class="action absolute right-4 top-4 sm:right-8 sm:top-8" aria-label="Play video">Play film</button>
+    )}
+    {settings.homeHeroCaption && (settings.homeHeroImage || settings.homeHeroVideo) && <figcaption
       class="glass absolute bottom-4 left-4 right-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-3 sm:bottom-8 sm:left-8 sm:right-auto sm:max-w-[36rem]"
     >
       <span class="text-sm text-ink">
-        Ridge House, living room in late afternoon light
+        {settings.homeHeroCaption}
       </span>
-      <span class="text-sm text-ink/75">Photographed on completion</span>
-    </figcaption>
+    </figcaption>}
   </figure>
 
   <div class="mt-16 overflow-hidden border-y border-ink/10 py-3.5">
@@ -135,40 +154,36 @@ const ticker = [...disciplines, ...disciplines];
       class="mx-auto grid max-w-[1400px] gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-16"
     >
       <div class="lg:col-span-5">
-        <h2 class="display-lg">One house at a time.</h2>
+        <h2 class="display-lg">{settings.homeStudioHeadline}</h2>
         <div class="mt-9 max-w-[22rem] overflow-hidden bg-sand">
-          <picture class="block h-full w-full">
-            <source type="image/webp" srcset={imageWebpSet('/images/studio.jpg')} sizes="(min-width: 1024px) 35vw, 100vw" />
+          {settings.homeStudioImage ? <picture class="block h-full w-full">
             <img
-              src="/images/studio.jpg"
-              alt="An architect's desk with travertine and oak samples, a linen swatch and a hand-drawn floor plan."
+              src={settings.homeStudioImage}
+              alt={settings.homeStudioAlt}
               width="1189"
               height="1600"
               loading="lazy"
               decoding="async"
               class="h-full w-full object-cover"
             />
-          </picture>
+          </picture> : <div class="aspect-[3/4] w-full bg-sand" />}
         </div>
       </div>
 
       <div class="lg:col-span-6 lg:col-start-7">
         <p class="max-w-xl text-[1.0625rem] leading-relaxed text-ink/85">
-          From the first sketch to the day the keys are handed over, the same
-          pair of hands stays on the project. Fewer houses, more attention to
-          each: the joinery detail, the way the light lands at four in the
-          afternoon, the awkward corner everyone else tries to hide.
+          {settings.homeStudioBody}
         </p>
 
         <div class="mt-12">
           {
-            services.map((item) => (
+            services.map((item, i) => (
               <div
                 class="grid gap-2 border-t border-ink/10 py-6 sm:grid-cols-[1fr_1.3fr] sm:gap-8"
                 data-reveal
               >
-                <h3 class="display-md">{item.title}</h3>
-                <p class="text-sm leading-relaxed text-ash">{item.body}</p>
+                <h3 class="display-md">{serviceText[i]?.title ?? item.title}</h3>
+                <p class="text-sm leading-relaxed text-ash">{serviceText[i]?.body ?? item.body}</p>
               </div>
             ))
           }
@@ -180,26 +195,24 @@ const ticker = [...disciplines, ...disciplines];
   </section>
 
   <figure class="relative mt-24 sm:mt-32">
-    <picture class="block">
-      <source type="image/webp" srcset={imageWebpSet('/images/materials.jpg')} sizes="100vw" />
+    {settings.homeMaterialsImage ? <picture class="block">
       <img
-        src="/images/materials.jpg"
-        alt="Honed travertine, folded linen, aged brass and pale oak on a plaster surface in raking sunlight."
+        src={settings.homeMaterialsImage}
+        alt={settings.homeMaterialsAlt}
         width="1600"
         height="864"
         loading="lazy"
         decoding="async"
         class="h-[38svh] w-full bg-sand object-cover sm:h-[52svh]"
       />
-    </picture>
-    <figcaption
+    </picture> : <div class="h-[38svh] w-full bg-sand sm:h-[52svh]" />}
+    {settings.homeMaterialsCaption && settings.homeMaterialsImage && <figcaption
       class="glass absolute bottom-4 left-4 right-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 px-4 py-3 sm:bottom-8 sm:left-8 sm:right-auto sm:max-w-[36rem]"
     >
       <span class="text-sm text-ink">
-        Material study: travertine, linen, oak, brass
+        {settings.homeMaterialsCaption}
       </span>
-      <span class="text-sm text-ink/75">From the samples drawer</span>
-    </figcaption>
+    </figcaption>}
   </figure>
 
   <section class="mx-auto mt-20 max-w-[1400px] px-5 sm:mt-24 sm:px-8">
@@ -243,3 +256,48 @@ const ticker = [...disciplines, ...disciplines];
     </div>
   </section>
 </Site>
+
+<script>
+  const video = document.getElementById('home-hero-video') as HTMLVideoElement | null;
+  const toggle = document.getElementById('home-video-toggle') as HTMLButtonElement | null;
+  if (video && toggle) {
+    toggle.style.display = 'inline-flex';
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const saveData = 'connection' in navigator && Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    let inView = false;
+    let userPaused = false;
+    const updateButton = () => {
+      toggle.textContent = video.paused ? 'Play film' : 'Pause film';
+      toggle.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+    };
+    const updatePlayback = () => {
+      if (inView && !userPaused && !reducedMotion.matches && !saveData) {
+        void video.play().catch(updateButton);
+      } else {
+        video.pause();
+      }
+      updateButton();
+    };
+    toggle.addEventListener('click', () => {
+      if (video.paused) {
+        userPaused = false;
+        void video.play().then(updateButton).catch(updateButton);
+      } else {
+        userPaused = true;
+        video.pause();
+        updateButton();
+      }
+    });
+    video.addEventListener('play', updateButton);
+    video.addEventListener('pause', updateButton);
+    reducedMotion.addEventListener('change', updatePlayback);
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        inView = entries[0]?.isIntersecting ?? false;
+        updatePlayback();
+      }, { threshold: 0.2 });
+      observer.observe(video);
+    }
+    updateButton();
+  }
+</script>

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { site } from '../lib/site';
+import { getSettings } from '../lib/settings';
 
 interface Props {
   title?: string;
@@ -13,7 +14,8 @@ const pageTitle = title
   : `${site.name} | ${site.tagline}`;
 const metaDescription = description ?? site.description;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL('/images/hero.jpg', Astro.site);
+const heroImage = (await getSettings()).homeHeroImage;
+const ogImage = heroImage ? new URL(heroImage, Astro.site) : null;
 ---
 
 <!doctype html>
@@ -29,8 +31,8 @@ const ogImage = new URL('/images/hero.jpg', Astro.site);
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={metaDescription} />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content={ogImage} />
-    <meta name="twitter:card" content="summary_large_image" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
   </head>
   <body class="flex min-h-screen flex-col bg-bone text-ink antialiased">
     <a

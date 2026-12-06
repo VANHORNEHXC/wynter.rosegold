@@ -7,6 +7,9 @@ import { getDb } from '../../../lib/db';
 import { siteProjects } from '../../../lib/schema';
 import { SESSION_COOKIE, readSession } from '../../../lib/auth';
 import { slugify } from '../../../lib/admin';
+import AdminMediaField from '../../../components/AdminMediaField.astro';
+import { getStarterProjects } from '../../../lib/projects';
+import { normalizeGallery, parseGallery } from '../../../lib/media';
 
 if (!readSession(Astro.cookies.get(SESSION_COOKIE)?.value)) {
   return Astro.redirect('/admin');
@@ -18,16 +21,7 @@ if (!db) return new Response('The database is not connected.', { status: 503 });
 const slugParam = Astro.params.slug ?? 'new';
 const isNew = slugParam === 'new';
 
-const parseGallery = (value: string) =>
-  value
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => {
-      const [src, ...alt] = line.split('|');
-      return { src: (src ?? '').trim(), alt: alt.join('|').trim() };
-    })
-    .filter((image) => image.src);
+const starter = isNew ? null : (await getStarterProjects()).find((project) => project.slug === slugParam) ?? null;
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
@@ -35,14 +29,17 @@ if (Astro.request.method === 'POST') {
 
   try {
     if (intent === 'delete') {
-      if (!isNew) {
+      if (starter) {
+        await db.insert(siteProjects).values({ ...starter, published: false, updatedAt: new Date() })
+          .onConflictDoUpdate({ target: siteProjects.slug, set: { published: false, updatedAt: new Date() } });
+      } else if (!isNew) {
         await db.delete(siteProjects).where(eq(siteProjects.slug, slugParam));
       }
-      return Astro.redirect('/admin/content?deleted=1');
+      return Astro.redirect(starter ? '/admin/content?hidden=1' : '/admin/content?deleted=1');
     }
 
     const title = String(form.get('title') ?? '').trim();
-    const slug = slugify(String(form.get('slug') ?? '').trim() || title);
+    const slug = starter ? slugParam : slugify(String(form.get('slug') ?? '').trim() || title);
     const year = Number(form.get('year') ?? '');
     const position = Number(form.get('position') ?? '0');
 
@@ -62,14 +59,16 @@ if (Astro.request.method === 'POST') {
       body: String(form.get('body') ?? '').trim(),
       cover: String(form.get('cover') ?? '').trim() || null,
       coverAlt: String(form.get('coverAlt') ?? '').trim(),
-      gallery: parseGallery(String(form.get('gallery') ?? '')),
+      gallery: parseGallery(String(form.get('gallery') ?? '[]')),
       featured: form.get('featured') === 'on',
       published: form.get('published') === 'on',
       position: Number.isFinite(position) ? position : 0,
       updatedAt: new Date(),
     };
 
-    if (isNew) {
+    const [existingRow] = isNew ? [] : await db.select({ id: siteProjects.id }).from(siteProjects)
+      .where(eq(siteProjects.slug, slugParam)).limit(1);
+    if (isNew || !existingRow) {
       await db.insert(siteProjects).values(values);
     } else {
       await db
@@ -81,15 +80,18 @@ if (Astro.request.method === 'POST') {
     return Astro.redirect('/admin/content?saved=1');
   } catch (error) {
     console.error('[admin] project save failed', error);
+    const message = error instanceof SyntaxError ? 'Gallery data is invalid.'
+      : error instanceof Error && (error.message.startsWith('Gallery') || error.message.startsWith('Every gallery'))
+        ? error.message : 'Could not save. That slug may already be in use.';
     return Astro.redirect(
       `/admin/content/${slugParam}?error=${encodeURIComponent(
-        'Could not save. That slug may already be in use.',
+        message,
       )}`,
     );
   }
 }
 
-const [existing] = isNew
+const [existingRow] = isNew
   ? []
   : await db
       .select()
@@ -97,7 +99,9 @@ const [existing] = isNew
       .where(eq(siteProjects.slug, slugParam))
       .limit(1);
 
+const existing = existingRow ?? starter;
 if (!isNew && !existing) return Astro.redirect('/admin/content?missing=1');
+const isStarter = Boolean(starter);
 
 const error = Astro.url.searchParams.get('error');
 
@@ -111,9 +115,7 @@ const values = {
   body: existing?.body ?? '',
   cover: existing?.cover ?? '',
   coverAlt: existing?.coverAlt ?? '',
-  gallery: (existing?.gallery ?? [])
-    .map((image) => `${image.src} | ${image.alt}`)
-    .join('\n'),
+  gallery: normalizeGallery(existing?.gallery ?? []),
   featured: existing?.featured ?? false,
   published: existing?.published ?? false,
   position: existing?.position ?? 0,
@@ -169,10 +171,11 @@ const labelClass = 'label block text-ash';
             name="slug"
             maxlength="80"
             value={values.slug}
+            readonly={isStarter}
             placeholder="terraced-house"
             class={field}
           />
-          <p class="text-xs text-ash">Leave blank to derive it from the title.</p>
+          <p class="text-xs text-ash">{isStarter ? 'The starter project keeps its original URL.' : 'Leave blank to derive it from the title.'}</p>
         </div>
 
         <div class="space-y-2">
@@ -238,18 +241,8 @@ const labelClass = 'label block text-ash';
     </div>
 
     <aside class="space-y-8 lg:col-span-4">
-      <div class="space-y-4 border-t border-ink/12 pt-6 lg:sticky lg:top-32">
-        <div class="space-y-2">
-          <label class={labelClass} for="cover">Cover image URL</label>
-          <input
-            id="cover"
-            name="cover"
-            maxlength="500"
-            value={values.cover}
-            placeholder="/images/ridge-house.jpg"
-            class={field}
-          />
-        </div>
+      <div class="space-y-4 border-t border-ink/12 pt-6">
+        <AdminMediaField name="cover" label="Cover photo" value={values.cover} hint="Upload the original JPG, PNG, WebP or AVIF. No quality reduction is applied. Maximum 100 MB." />
 
         <div class="space-y-2">
           <label class={labelClass} for="coverAlt">Cover description</label>
@@ -259,25 +252,6 @@ const labelClass = 'label block text-ash';
             rows="2"
             maxlength="300"
             class={field}>{values.coverAlt}</textarea>
-        </div>
-
-        {
-          values.cover && (
-            <span class="block aspect-[4/3] overflow-hidden bg-sand">
-              <img src={values.cover} alt="" class="h-full w-full object-cover" />
-            </span>
-          )
-        }
-
-        <div class="space-y-2">
-          <label class={labelClass} for="gallery">Gallery</label>
-          <textarea
-            id="gallery"
-            name="gallery"
-            rows="4"
-            placeholder="/images/materials.jpg | Honed travertine and oak."
-            class={`${field} font-mono text-[0.75rem]`}>{values.gallery}</textarea>
-          <p class="text-xs text-ash">One per line: <code>url | description</code></p>
         </div>
 
         <div class="space-y-2">
@@ -327,6 +301,18 @@ const labelClass = 'label block text-ash';
       </div>
     </aside>
 
+    <section class="border-t border-ink/12 pt-7 lg:col-span-12" aria-labelledby="gallery-heading">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="gallery-heading" class="display-md">Gallery photos and videos</h2>
+        <button type="button" id="add-gallery-item" class="border border-ink/30 px-4 py-2 text-sm hover:bg-ink hover:text-bone">Add media</button>
+      </div>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-ash">Upload original files, add descriptions and captions, and set their order. For smooth video playback use MP4 (H.264, fast start) and a poster photo.</p>
+      <input type="hidden" id="gallery" name="gallery" value={JSON.stringify(values.gallery)} />
+      <div id="gallery-items" class="mt-6 grid gap-5 md:grid-cols-2"></div>
+      <noscript><p class="text-sm text-clay">Enable JavaScript to edit the gallery.</p></noscript>
+      <button type="submit" class="mt-7 bg-ink px-6 py-3 text-sm text-bone transition-colors hover:bg-clay">Save project</button>
+    </section>
+
     {
       !isNew && (
         <div class="lg:col-span-12">
@@ -335,12 +321,196 @@ const labelClass = 'label block text-ash';
             name="intent"
             value="delete"
             class="label border border-clay/40 px-5 py-2.5 text-clay transition-colors hover:bg-clay hover:text-bone"
-            onclick="return confirm('Delete this project? This cannot be undone.')"
+            onclick={isStarter
+              ? "return confirm('Hide this starter project from the public site? You can publish it again later.')"
+              : "return confirm('Delete this project? This cannot be undone.')"}
           >
-            Delete project
+            {isStarter ? 'Hide starter project' : 'Delete project'}
           </button>
         </div>
       )
     }
   </form>
 </Admin>
+
+<template id="gallery-item-template">
+  <div class="border border-ink/15 bg-paper p-4" data-gallery-item>
+    <div class="mb-4 flex items-center justify-between gap-2">
+      <span class="label text-ash" data-item-number></span>
+      <div class="flex gap-2">
+        <button type="button" data-move-up aria-label="Move media up" class="border border-ink/20 px-2 py-1 text-sm">↑</button>
+        <button type="button" data-move-down aria-label="Move media down" class="border border-ink/20 px-2 py-1 text-sm">↓</button>
+        <button type="button" data-remove aria-label="Remove media" class="border border-clay/30 px-2 py-1 text-sm text-clay">Remove</button>
+      </div>
+    </div>
+    <div class="space-y-3">
+      <label class="label block text-ash">Type
+        <select data-media-type class="mt-1 w-full border border-ink/15 bg-bone px-3 py-2 text-sm"><option value="image">Photo</option><option value="video">Video</option></select>
+      </label>
+      <label class="label block text-ash">File URL
+        <input data-media-src class="mt-1 w-full border border-ink/15 bg-bone px-3 py-2 text-sm" placeholder="/images/photo.jpg or https://…" />
+      </label>
+      <div class="flex flex-wrap items-center gap-2">
+        <input type="file" data-media-file class="max-w-full text-xs text-ash" />
+        <button type="button" data-upload class="border border-ink/30 px-3 py-2 text-xs hover:bg-ink hover:text-bone">Upload / replace</button>
+      </div>
+      <p class="text-xs text-ash" aria-live="polite" data-status></p>
+      <div data-preview class="hidden overflow-hidden bg-sand"></div>
+      <label class="label block text-ash">Description for accessibility
+        <input data-media-alt maxlength="300" class="mt-1 w-full border border-ink/15 bg-bone px-3 py-2 text-sm" />
+      </label>
+      <label class="label block text-ash">Caption (optional)
+        <input data-media-caption maxlength="300" class="mt-1 w-full border border-ink/15 bg-bone px-3 py-2 text-sm" />
+      </label>
+      <label data-video-option class="label hidden text-ash">Poster photo URL (recommended)
+        <input data-media-poster class="mt-1 w-full border border-ink/15 bg-bone px-3 py-2 text-sm" />
+      </label>
+      <div data-video-option class="hidden flex-wrap items-center gap-2">
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-poster-file class="max-w-full text-xs text-ash" />
+        <button type="button" data-poster-upload class="border border-ink/30 px-3 py-2 text-xs hover:bg-ink hover:text-bone">Upload poster</button>
+      </div>
+      <label data-video-option class="label hidden items-center gap-2 text-ash">
+        <input type="checkbox" data-media-autoplay /> Play muted while visible
+      </label>
+    </div>
+  </div>
+</template>
+
+<script>
+  import { markMediaUpload, uploadAdminMedia } from '../../../lib/admin-media-client';
+  import type { ProjectMedia } from '../../../lib/media';
+
+  const input = document.getElementById('gallery') as HTMLInputElement | null;
+  const list = document.getElementById('gallery-items');
+  const template = document.getElementById('gallery-item-template') as HTMLTemplateElement | null;
+  const add = document.getElementById('add-gallery-item');
+  let items: ProjectMedia[] = input ? JSON.parse(input.value) : [];
+
+  const sync = () => {
+    if (input) input.value = JSON.stringify(items.filter((item) => item.src.trim()));
+  };
+
+  const render = () => {
+    if (!list || !template) return;
+    list.replaceChildren();
+    items.forEach((item, index) => {
+      const node = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      const get = <T extends Element>(selector: string) => node.querySelector<T>(selector)!;
+      const type = get<HTMLSelectElement>('[data-media-type]');
+      const src = get<HTMLInputElement>('[data-media-src]');
+      const alt = get<HTMLInputElement>('[data-media-alt]');
+      const caption = get<HTMLInputElement>('[data-media-caption]');
+      const poster = get<HTMLInputElement>('[data-media-poster]');
+      const autoplay = get<HTMLInputElement>('[data-media-autoplay]');
+      const file = get<HTMLInputElement>('[data-media-file]');
+      const posterFile = get<HTMLInputElement>('[data-poster-file]');
+      const posterUpload = get<HTMLButtonElement>('[data-poster-upload]');
+      const uploadButton = get<HTMLButtonElement>('[data-upload]');
+      const status = get<HTMLElement>('[data-status]');
+      const preview = get<HTMLElement>('[data-preview]');
+
+      get<HTMLElement>('[data-item-number]').textContent = `Media ${index + 1}`;
+      type.value = item.type;
+      src.value = item.src;
+      alt.value = item.alt;
+      caption.value = item.caption;
+      poster.value = item.poster;
+      autoplay.checked = item.autoplay;
+
+      const refresh = () => {
+        const video = type.value === 'video';
+        node.querySelectorAll<HTMLElement>('[data-video-option]').forEach((el) => {
+          el.classList.toggle('hidden', !video);
+          el.classList.toggle('flex', video && (el.tagName === 'DIV' || el.querySelector('input')?.type === 'checkbox'));
+          el.classList.toggle('block', video && el.tagName !== 'DIV' && el.querySelector('input')?.type !== 'checkbox');
+        });
+        file.accept = video ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp,image/avif';
+        preview.replaceChildren();
+        preview.classList.toggle('hidden', !src.value.trim());
+        if (src.value.trim()) {
+          const media = document.createElement(video ? 'video' : 'img');
+          media.className = 'max-h-64 w-full object-contain';
+          media.src = src.value.trim();
+          if (media instanceof HTMLVideoElement) {
+            media.controls = true;
+            media.preload = 'metadata';
+            media.playsInline = true;
+            media.poster = poster.value.trim();
+          } else {
+            media.alt = 'Gallery preview';
+            media.loading = 'lazy';
+          }
+          preview.append(media);
+        }
+      };
+      const update = () => {
+        items[index] = {
+          type: type.value === 'video' ? 'video' : 'image',
+          src: src.value.trim(), alt: alt.value.trim(), caption: caption.value.trim(),
+          poster: poster.value.trim(), autoplay: autoplay.checked,
+        };
+        sync();
+      };
+      for (const field of [type, src, alt, caption, poster, autoplay]) {
+        field.addEventListener('change', () => { update(); refresh(); });
+        if (field instanceof HTMLInputElement && field.type !== 'checkbox') field.addEventListener('input', update);
+      }
+      get<HTMLButtonElement>('[data-remove]').addEventListener('click', () => { items.splice(index, 1); sync(); render(); });
+      get<HTMLButtonElement>('[data-move-up]').disabled = index === 0;
+      get<HTMLButtonElement>('[data-move-down]').disabled = index === items.length - 1;
+      get<HTMLButtonElement>('[data-move-up]').addEventListener('click', () => {
+        [items[index - 1], items[index]] = [items[index], items[index - 1]]; sync(); render();
+      });
+      get<HTMLButtonElement>('[data-move-down]').addEventListener('click', () => {
+        [items[index + 1], items[index]] = [items[index], items[index + 1]]; sync(); render();
+      });
+      uploadButton.addEventListener('click', async () => {
+        const selected = file.files?.[0];
+        if (!selected) { status.textContent = 'Choose a file first.'; return; }
+        uploadButton.disabled = true;
+        markMediaUpload(uploadButton, true);
+        status.textContent = `Uploading ${selected.name}…`;
+        try {
+          src.value = await uploadAdminMedia(selected, (percentage) => {
+            status.textContent = `Uploading ${selected.name}: ${Math.round(percentage)}%`;
+          }, type.value === 'video' ? 'video' : 'image');
+          update(); refresh();
+          status.textContent = 'Uploaded. Save the project to use this file.';
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : 'Upload failed.';
+        } finally {
+          uploadButton.disabled = false;
+          markMediaUpload(uploadButton, false);
+        }
+      });
+      posterUpload.addEventListener('click', async () => {
+        const selected = posterFile.files?.[0];
+        if (!selected) { status.textContent = 'Choose a poster photo first.'; return; }
+        posterUpload.disabled = true;
+        markMediaUpload(posterUpload, true);
+        status.textContent = `Uploading poster ${selected.name}…`;
+        try {
+          poster.value = await uploadAdminMedia(selected, (percentage) => {
+            status.textContent = `Uploading poster ${selected.name}: ${Math.round(percentage)}%`;
+          }, 'image');
+          update(); refresh();
+          status.textContent = 'Poster uploaded. Save the project to use it.';
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : 'Upload failed.';
+        } finally {
+          posterUpload.disabled = false;
+          markMediaUpload(posterUpload, false);
+        }
+      });
+      refresh();
+      list.append(node);
+    });
+    sync();
+  };
+
+  add?.addEventListener('click', () => {
+    items.push({ type: 'image', src: '', alt: '', caption: '', poster: '', autoplay: false });
+    render();
+  });
+  render();
+</script>

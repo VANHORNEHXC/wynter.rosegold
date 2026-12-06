@@ -7,6 +7,7 @@ import {
   INTAKE_NOTIFY_TO,
   INTAKE_NOTIFY_FROM,
   VERCEL_DEPLOY_HOOK_URL,
+  BLOB_READ_WRITE_TOKEN,
 } from 'astro:env/server';
 import { SESSION_COOKIE, readSession } from '../../lib/auth';
 import {
@@ -16,6 +17,7 @@ import {
   saveSettings,
 } from '../../lib/settings';
 import { whatsappEnabled, whatsappNumber } from '../../lib/whatsapp';
+import AdminMediaField from '../../components/AdminMediaField.astro';
 
 const admin = readSession(Astro.cookies.get(SESSION_COOKIE)?.value);
 if (!admin) return Astro.redirect('/admin');
@@ -44,7 +46,7 @@ const saved = Astro.url.searchParams.get('saved');
 const error = Astro.url.searchParams.get('error');
 const publish = Astro.url.searchParams.get('publish');
 
-const blobConfigured = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const blobConfigured = Boolean(BLOB_READ_WRITE_TOKEN);
 const resendConfigured = Boolean(
   RESEND_API_KEY && INTAKE_NOTIFY_TO && INTAKE_NOTIFY_FROM,
 );
@@ -63,7 +65,7 @@ const integrations = [
   {
     label: 'File uploads',
     on: blobConfigured,
-    detail: blobConfigured ? 'Vercel Blob connected' : 'BLOB_READ_WRITE_TOKEN not set',
+    detail: blobConfigured ? 'Token present; Public store required for site media' : 'BLOB_READ_WRITE_TOKEN not set',
   },
   {
     label: 'Publish hook',
@@ -82,6 +84,37 @@ const fields = [
   { key: 'hours', label: 'Hours', type: 'text' },
   { key: 'instagram', label: 'Instagram URL', type: 'url' },
   { key: 'instagramHandle', label: 'Instagram handle', type: 'text' },
+  { key: 'homeHeadline', label: 'Homepage headline', type: 'textarea' },
+  { key: 'homeIntro', label: 'Homepage introduction', type: 'textarea' },
+  { key: 'homeStudioHeadline', label: 'Studio headline', type: 'text' },
+  { key: 'homeStudioBody', label: 'Studio introduction', type: 'textarea' },
+  { key: 'serviceArchitectureTitle', label: 'Architecture service title', type: 'text' },
+  { key: 'serviceArchitectureBody', label: 'Architecture service description', type: 'textarea' },
+  { key: 'serviceInteriorsTitle', label: 'Interiors service title', type: 'text' },
+  { key: 'serviceInteriorsBody', label: 'Interiors service description', type: 'textarea' },
+  { key: 'serviceDeliveryTitle', label: 'Delivery service title', type: 'text' },
+  { key: 'serviceDeliveryBody', label: 'Delivery service description', type: 'textarea' },
+  { key: 'homeHeroCaption', label: 'Hero caption', type: 'text' },
+  { key: 'homeMaterialsCaption', label: 'Materials caption', type: 'text' },
+] as const;
+
+const mediaFields = [
+  { name: 'homeHeroImage', label: 'Homepage hero photo', kind: 'image' },
+  { name: 'homeHeroVideo', label: 'Homepage hero video (optional)', kind: 'video' },
+  { name: 'homeStudioImage', label: 'Studio photo', kind: 'image' },
+  { name: 'homeMaterialsImage', label: 'Materials photo', kind: 'image' },
+  { name: 'serviceArchitectureImage', label: 'Architecture service photo', kind: 'image' },
+  { name: 'serviceInteriorsImage', label: 'Interiors service photo', kind: 'image' },
+  { name: 'serviceDeliveryImage', label: 'Delivery service photo', kind: 'image' },
+] as const;
+
+const altFields = [
+  { name: 'homeHeroAlt', label: 'Hero photo description' },
+  { name: 'homeStudioAlt', label: 'Studio photo description' },
+  { name: 'homeMaterialsAlt', label: 'Materials photo description' },
+  { name: 'serviceArchitectureAlt', label: 'Architecture photo description' },
+  { name: 'serviceInteriorsAlt', label: 'Interiors photo description' },
+  { name: 'serviceDeliveryAlt', label: 'Delivery photo description' },
 ] as const;
 
 const field =
@@ -175,6 +208,26 @@ const labelClass = 'label block text-ash';
             </div>
           ))
         }
+      </div>
+
+      <div class="mt-10 border-t border-ink/12 pt-8">
+        <h2 class="display-md">Site photos and video</h2>
+        <p class="mt-2 max-w-xl text-sm leading-relaxed text-ash">
+          Upload your original files to a Public Vercel Blob store, then save settings and publish. MP4 or WebM works for video; a photo remains the poster and reduced-motion fallback.
+        </p>
+        <div class="mt-7 grid gap-8 sm:grid-cols-2">
+          {mediaFields.map((item) => (
+            <AdminMediaField name={item.name} label={item.label} value={settings[item.name]} kind={item.kind} hint={item.kind === 'video' ? 'MP4 (H.264, fast start) is recommended for smooth playback. Maximum 1 GB.' : undefined} />
+          ))}
+        </div>
+        <div class="mt-8 grid gap-5 sm:grid-cols-2">
+          {altFields.map((item) => (
+            <div class="space-y-2">
+              <label class={labelClass} for={item.name}>{item.label}</label>
+              <input id={item.name} name={item.name} value={settings[item.name]} maxlength="300" class={field} />
+            </div>
+          ))}
+        </div>
       </div>
 
       <button

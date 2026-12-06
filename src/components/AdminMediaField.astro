@@ -1,0 +1,85 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  value: string;
+  kind?: 'image' | 'video';
+  hint?: string;
+}
+
+const { name, label, value, kind = 'image', hint } = Astro.props;
+const accept = kind === 'video' ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp,image/avif';
+---
+
+<div data-media-field data-media-kind={kind} class="space-y-2">
+  <label class="label block text-ash" for={name}>{label}</label>
+  <input
+    id={name}
+    name={name}
+    type="text"
+    inputmode="url"
+    value={value}
+    maxlength="2000"
+    placeholder={kind === 'video' ? 'https://…/film.mp4' : 'https://…/photo.jpg'}
+    class="w-full border border-ink/15 bg-paper px-3 py-2.5 text-sm text-ink outline-none focus:border-ink"
+    data-media-url
+  />
+  <div class="flex flex-wrap items-center gap-3">
+    <input type="file" accept={accept} class="max-w-full text-xs text-ash" data-media-file />
+    <button type="button" class="border border-ink/30 px-3 py-2 text-xs hover:bg-ink hover:text-bone" data-media-upload>
+      Upload / replace
+    </button>
+  </div>
+  {hint && <p class="text-xs leading-relaxed text-ash">{hint}</p>}
+  <p class="text-xs text-ash" aria-live="polite" data-media-status></p>
+  <div data-media-preview class:list={['overflow-hidden bg-sand', !value && 'hidden']}>
+    {kind === 'video' ? (
+      <video src={value || undefined} controls playsinline preload="metadata" class="max-h-64 w-full object-contain" data-media-video />
+    ) : (
+      <img src={value || undefined} alt="Current image preview" loading="lazy" class="max-h-64 w-full object-contain" data-media-image />
+    )}
+  </div>
+</div>
+
+<script>
+  import { markMediaUpload, uploadAdminMedia } from '../lib/admin-media-client';
+
+  document.querySelectorAll<HTMLElement>('[data-media-field]').forEach((field) => {
+    const url = field.querySelector<HTMLInputElement>('[data-media-url]');
+    const file = field.querySelector<HTMLInputElement>('[data-media-file]');
+    const button = field.querySelector<HTMLButtonElement>('[data-media-upload]');
+    const status = field.querySelector<HTMLElement>('[data-media-status]');
+    const preview = field.querySelector<HTMLElement>('[data-media-preview]');
+    const image = field.querySelector<HTMLImageElement>('[data-media-image]');
+    const video = field.querySelector<HTMLVideoElement>('[data-media-video]');
+    const refresh = () => {
+      const src = url?.value.trim() ?? '';
+      preview?.classList.toggle('hidden', !src);
+      if (image) image.src = src;
+      if (video) video.src = src;
+    };
+    url?.addEventListener('change', refresh);
+    button?.addEventListener('click', async () => {
+      const selected = file?.files?.[0];
+      if (!selected || !url || !status) {
+        if (status) status.textContent = 'Choose a file first.';
+        return;
+      }
+      button.disabled = true;
+      markMediaUpload(button, true);
+      status.textContent = `Uploading ${selected.name}…`;
+      try {
+        url.value = await uploadAdminMedia(selected, (percentage) => {
+          status.textContent = `Uploading ${selected.name}: ${Math.round(percentage)}%`;
+        }, field.dataset.mediaKind === 'video' ? 'video' : 'image');
+        refresh();
+        status.textContent = 'Uploaded. Save this page to use the new file.';
+      } catch (error) {
+        status.textContent = error instanceof Error ? error.message : 'Upload failed.';
+      } finally {
+        button.disabled = false;
+        markMediaUpload(button, false);
+      }
+    });
+  });
+</script>

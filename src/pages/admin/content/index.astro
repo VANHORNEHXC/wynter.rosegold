@@ -6,21 +6,29 @@ import { getDb } from '../../../lib/db';
 import { siteProjects } from '../../../lib/schema';
 import { SESSION_COOKIE, readSession } from '../../../lib/auth';
 import { formatDate } from '../../../lib/admin';
+import { getProjects } from '../../../lib/projects';
 
 if (!readSession(Astro.cookies.get(SESSION_COOKIE)?.value)) {
   return Astro.redirect('/admin');
 }
 
 const db = getDb();
-const rows = db
+const dbRows = db
   ? await db
       .select()
       .from(siteProjects)
       .orderBy(siteProjects.position, siteProjects.year)
   : [];
+const rowBySlug = new Map(dbRows.map((row) => [row.slug, row]));
+const rows = (await getProjects({ includeDrafts: true })).map((project) => ({
+  ...project,
+  updatedAt: rowBySlug.get(project.slug)?.updatedAt ?? null,
+  starter: !rowBySlug.has(project.slug),
+}));
 
 const saved = Astro.url.searchParams.get('saved');
 const deleted = Astro.url.searchParams.get('deleted');
+const hidden = Astro.url.searchParams.get('hidden');
 ---
 
 <Admin
@@ -51,6 +59,13 @@ const deleted = Astro.url.searchParams.get('deleted');
     )
   }
   {
+    hidden && (
+      <p class="mb-6 border border-moss/30 bg-moss/10 px-4 py-3 text-sm text-moss">
+        Starter project hidden. Publish from Settings to update the public site.
+      </p>
+    )
+  }
+  {
     !db && (
       <p class="mb-6 border border-clay/40 bg-clay/10 px-4 py-3 text-sm text-clay">
         The database is not connected, so there is nothing to edit yet.
@@ -63,8 +78,7 @@ const deleted = Astro.url.searchParams.get('deleted');
       <div class="border border-dashed border-ink/20 px-6 py-12 text-center">
         <p class="display-md">No projects yet.</p>
         <p class="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-ash">
-          Create the first entry, or seed the three markdown projects with
-          <code>npm run db:seed</code>.
+          Create the first entry to begin editing the portfolio.
         </p>
         <a
           href="/admin/content/new"
@@ -117,9 +131,10 @@ const deleted = Astro.url.searchParams.get('deleted');
                 {row.featured && (
                   <span class="label bg-rosegold/20 px-2 py-1 text-clay">Featured</span>
                 )}
+                {row.starter && <span class="label bg-sand px-2 py-1 text-ash">Starter</span>}
               </span>
 
-              <span class="label num text-ash">{formatDate(row.updatedAt)}</span>
+              <span class="label num text-ash">{row.starter ? 'Ready to edit' : formatDate(row.updatedAt)}</span>
             </a>
           </li>
         ))}

@@ -29,6 +29,9 @@ export default defineConfig({
         optional: true,
       }),
 
+      // Public Blob store used for intake attachments and portfolio media.
+      BLOB_READ_WRITE_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+
       // New-submission notifications (Resend).
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       INTAKE_NOTIFY_TO: envField.string({ context: 'server', access: 'secret', optional: true }),

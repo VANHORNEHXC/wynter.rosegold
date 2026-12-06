@@ -2,7 +2,6 @@
 import Site from '../../layouts/Site.astro';
 import { getProjects } from '../../lib/projects';
 import { marked } from 'marked';
-import { imageWebpSet } from '../../lib/images';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -45,13 +44,14 @@ const body = marked.parse(project.body, { async: false }) as string;
       {
         cover ? (
           <picture class="block">
-            {imageWebpSet(cover) && <source type="image/webp" srcset={imageWebpSet(cover)} sizes="100vw" />}
             <img
               src={cover}
               alt={coverAlt}
               width="1600"
               height="1189"
-              class="h-[48svh] w-full bg-sand object-cover sm:h-[70svh]"
+              fetchpriority="high"
+              decoding="async"
+              class="h-auto w-full bg-sand"
             />
           </picture>
         ) : (
@@ -92,23 +92,36 @@ const body = marked.parse(project.body, { async: false }) as string;
 
       {
         gallery.length > 0 && (
-          <div class="grid gap-6 pb-4 sm:grid-cols-2">
+          <div class="relative left-1/2 w-[min(100vw,1800px)] -translate-x-1/2 space-y-8 px-5 pb-4 sm:px-8">
             {gallery.map((shot) => (
               <figure>
-                <div class="aspect-4/3 overflow-hidden bg-sand">
-                  <picture class="block h-full w-full">
-                    {imageWebpSet(shot.src) && <source type="image/webp" srcset={imageWebpSet(shot.src)} sizes="(min-width: 640px) 50vw, 100vw" />}
-                    <img
+                <div class="overflow-hidden bg-sand">
+                  {shot.type === 'video' ? (
+                    <video
                       src={shot.src}
-                      alt={shot.alt}
-                      width="1600"
-                      height="1189"
-                      loading="lazy"
-                      decoding="async"
-                      class="h-full w-full object-cover"
+                      poster={shot.poster || undefined}
+                      aria-label={shot.alt || undefined}
+                      controls
+                      playsinline
+                      muted={shot.autoplay}
+                      loop={shot.autoplay}
+                      preload="metadata"
+                      data-auto-video={shot.autoplay ? '' : undefined}
+                      class="block h-auto w-full"
                     />
-                  </picture>
+                  ) : (
+                    <picture class="block">
+                      <img
+                        src={shot.src}
+                        alt={shot.alt}
+                        loading="lazy"
+                        decoding="async"
+                        class="h-auto w-full"
+                      />
+                    </picture>
+                  )}
                 </div>
+                {shot.caption && <figcaption class="pt-3 text-sm text-ash">{shot.caption}</figcaption>}
               </figure>
             ))}
           </div>
@@ -137,3 +150,20 @@ const body = marked.parse(project.body, { async: false }) as string;
     </div>
   </article>
 </Site>
+
+<script>
+  const videos = document.querySelectorAll<HTMLVideoElement>('[data-auto-video]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const saveData = 'connection' in navigator && Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+
+  if (!reducedMotion.matches && !saveData && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const video = entry.target as HTMLVideoElement;
+        if (entry.isIntersecting) void video.play().catch(() => {});
+        else video.pause();
+      }
+    }, { threshold: 0.35 });
+    videos.forEach((video) => observer.observe(video));
+  }
+</script>

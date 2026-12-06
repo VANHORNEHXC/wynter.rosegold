@@ -5,11 +5,7 @@ year: 2023
 discipline: Adaptive reuse
 summary: A dilapidated outbuilding kept almost exactly as found, and made weathertight around a desk.
 tone: sand
-cover: /images/terrace-study.jpg
-coverAlt: A small lime-rendered garden studio with an open timber doorway, olive trees and leaf shadows on the wall.
-gallery:
-  - src: /images/studio.jpg
-    alt: An architect's desk with material samples, a linen swatch and a hand-drawn plan.
+gallery: []
 featured: true
 order: 3
 ---

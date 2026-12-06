@@ -5,11 +5,7 @@ year: 2024
 discipline: Interior
 summary: One apartment, stripped back to a single generous room with the city held at its edge.
 tone: moss
-cover: /images/the-long-room.jpg
-coverAlt: A long apartment room with tall shuttered windows, a timber floor and an oak dining table.
-gallery:
-  - src: /images/hero.jpg
-    alt: A living room in late afternoon light with lime-washed walls and a linen sofa.
+gallery: []
 featured: true
 order: 2
 ---

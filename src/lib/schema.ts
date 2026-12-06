@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import type { ProjectMedia } from './media';
 import {
   boolean,
   index,
@@ -95,7 +96,7 @@ export const siteProjects = pgTable(
     cover: text('cover'),
     coverAlt: text('cover_alt').notNull().default(''),
     gallery: jsonb('gallery')
-      .$type<Array<{ src: string; alt: string }>>()
+      .$type<ProjectMedia[]>()
       .notNull()
       .default(sql`'[]'::jsonb`),
     featured: boolean('featured').notNull().default(false),

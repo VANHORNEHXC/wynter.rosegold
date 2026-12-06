@@ -1,10 +1,28 @@
 ---
 import Site from '../../layouts/Site.astro';
 import { getProjects } from '../../lib/projects';
-import { imageWebpSet } from '../../lib/images';
 import { services } from '../../lib/services';
+import { getSettings } from '../../lib/settings';
 
 const projects = await getProjects();
+const settings = await getSettings();
+const serviceMedia = [
+  { image: settings.serviceArchitectureImage, alt: settings.serviceArchitectureAlt },
+  { image: settings.serviceInteriorsImage, alt: settings.serviceInteriorsAlt },
+  { image: settings.serviceDeliveryImage, alt: settings.serviceDeliveryAlt },
+];
+const serviceText = [
+  { title: settings.serviceArchitectureTitle, body: settings.serviceArchitectureBody },
+  { title: settings.serviceInteriorsTitle, body: settings.serviceInteriorsBody },
+  { title: settings.serviceDeliveryTitle, body: settings.serviceDeliveryBody },
+];
+const shownServices = services.map((service, i) => ({
+  ...service,
+  title: serviceText[i]?.title || service.title,
+  body: serviceText[i]?.body || service.body,
+  image: serviceMedia[i]?.image || '',
+  imageAlt: serviceMedia[i]?.alt || '',
+}));
 ---
 
 <Site
@@ -67,13 +85,6 @@ const projects = await getProjects();
                 <div class="relative aspect-[4/3] overflow-hidden bg-sand sm:aspect-[16/11]">
                   {project.cover ? (
                     <picture class="block h-full w-full">
-                      {imageWebpSet(project.cover) && (
-                        <source
-                          type="image/webp"
-                          srcset={imageWebpSet(project.cover)}
-                          sizes="(min-width: 1024px) 70vw, 100vw"
-                        />
-                      )}
                       <img
                         src={project.cover}
                         alt={project.coverAlt}
@@ -131,7 +142,7 @@ const projects = await getProjects();
       </div>
 
       {
-        services.map((service, i) => (
+        shownServices.map((service, i) => (
           <article class="grid border-t border-bone/20 lg:grid-cols-12">
             <div class="flex flex-col justify-between py-10 lg:col-span-5 lg:min-h-[34rem] lg:pr-12 lg:py-12">
               <span class="num text-sm text-bone/60">{String(i + 1).padStart(2, '0')}</span>
@@ -146,22 +157,17 @@ const projects = await getProjects();
               </div>
             </div>
             <div class="aspect-[4/3] overflow-hidden bg-moss lg:col-span-7 lg:aspect-auto lg:h-[34rem]">
-              <picture class="block h-full w-full">
-                <source
-                  type="image/webp"
-                  srcset={imageWebpSet(service.image)}
-                  sizes="(min-width: 1024px) 55vw, 100vw"
-                />
-                <img
-                  src={service.image}
-                  alt={service.imageAlt}
-                  width={service.imageWidth}
-                  height={service.imageHeight}
-                  loading="lazy"
-                  decoding="async"
-                  class="h-full w-full object-cover"
-                />
-              </picture>
+              {service.image && (
+                <picture class="block h-full w-full">
+                  <img
+                    src={service.image}
+                    alt={service.imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover"
+                  />
+                </picture>
+              )}
             </div>
           </article>
         ))

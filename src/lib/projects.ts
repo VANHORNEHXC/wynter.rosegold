@@ -1,8 +1,7 @@
 import { getCollection } from 'astro:content';
 import { getDb } from './db';
 import { siteProjects } from './schema';
-
-export type GalleryImage = { src: string; alt: string };
+import { isSampleImage, normalizeGallery, type ProjectMedia } from './media';
 
 export type SiteProject = {
   slug: string;
@@ -14,7 +13,7 @@ export type SiteProject = {
   body: string;
   cover: string | null;
   coverAlt: string;
-  gallery: GalleryImage[];
+  gallery: ProjectMedia[];
   featured: boolean;
   position: number;
   published: boolean;
@@ -28,16 +27,16 @@ const fromRow = (row: typeof siteProjects.$inferSelect): SiteProject => ({
   discipline: row.discipline,
   summary: row.summary,
   body: row.body,
-  cover: row.cover,
-  coverAlt: row.coverAlt,
-  gallery: row.gallery ?? [],
+  cover: isSampleImage(row.cover) ? null : row.cover,
+  coverAlt: isSampleImage(row.cover) ? '' : row.coverAlt,
+  gallery: normalizeGallery(row.gallery),
   featured: row.featured,
   position: row.position,
   published: row.published,
 });
 
-/** Markdown files remain the fallback when the database has no rows yet. */
-async function fromContent(): Promise<SiteProject[]> {
+/** Starter projects remain editable until a database row overrides each slug. */
+export async function getStarterProjects(): Promise<SiteProject[]> {
   const entries = await getCollection('projects');
 
   return entries.map((entry) => ({
@@ -48,9 +47,9 @@ async function fromContent(): Promise<SiteProject[]> {
     discipline: entry.data.discipline,
     summary: entry.data.summary,
     body: entry.body ?? '',
-    cover: entry.data.cover ?? null,
-    coverAlt: entry.data.coverAlt,
-    gallery: entry.data.gallery,
+    cover: isSampleImage(entry.data.cover) ? null : entry.data.cover ?? null,
+    coverAlt: isSampleImage(entry.data.cover) ? '' : entry.data.coverAlt,
+    gallery: normalizeGallery(entry.data.gallery),
     featured: entry.data.featured,
     position: entry.data.order,
     published: true,
@@ -61,6 +60,7 @@ export async function getProjects({
   includeDrafts = false,
 }: { includeDrafts?: boolean } = {}): Promise<SiteProject[]> {
   const db = getDb();
+  const starters = await getStarterProjects();
 
   if (db) {
     try {
@@ -69,18 +69,20 @@ export async function getProjects({
         .from(siteProjects)
         .orderBy(siteProjects.position, siteProjects.year);
 
-      if (rows.length > 0) {
-        return rows
-          .filter((row) => includeDrafts || row.published)
-          .map(fromRow);
-      }
+      const overrides = new Map(rows.map((row) => [row.slug, fromRow(row)]));
+      const starterSlugs = new Set(starters.map((project) => project.slug));
+      return [
+        ...starters.map((project) => overrides.get(project.slug) ?? project),
+        ...rows.filter((row) => !starterSlugs.has(row.slug)).map(fromRow),
+      ]
+        .filter((project) => includeDrafts || project.published)
+        .sort((a, b) => a.position - b.position || b.year - a.year);
     } catch (error) {
       console.error('[projects] falling back to markdown files', error);
     }
   }
 
-  const entries = await fromContent();
-  return entries
+  return starters
     .filter((project) => includeDrafts || project.published)
     .sort((a, b) => a.position - b.position || b.year - a.year);
 }

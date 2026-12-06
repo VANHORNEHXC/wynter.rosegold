@@ -5,11 +5,7 @@ year: 2025
 discipline: Residential
 summary: A low, long house that turns its back on the road and opens entirely to the horizon.
 tone: clay
-cover: /images/ridge-house.jpg
-coverAlt: A low house of concrete and timber stepping down a coastal hillside at dusk, warm light in its windows.
-gallery:
-  - src: /images/materials.jpg
-    alt: Honed travertine, linen, pale oak and brass arranged on a plaster surface.
+gallery: []
 featured: true
 order: 1
 ---

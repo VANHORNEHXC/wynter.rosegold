@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
+import { BLOB_READ_WRITE_TOKEN } from 'astro:env/server';
 
 // Runs as a Vercel Function, not at build time.
 export const prerender = false;
@@ -27,6 +28,7 @@ export const POST: APIRoute = async ({ request }) => {
     const jsonResponse = await handleUpload({
       body,
       request,
+      token: BLOB_READ_WRITE_TOKEN,
       onBeforeGenerateToken: async () => ({
         allowedContentTypes: ALLOWED,
         maximumSizeInBytes: MAX_BYTES,
