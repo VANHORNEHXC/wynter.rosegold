@@ -23,9 +23,9 @@ const showHours = Boolean(settings.hours) && settings.hours !== 'Monday to Frida
     </div>
   </section>
 
-  <section class="mx-auto max-w-[1400px] px-5 pt-14 sm:px-8 sm:pt-16">
-    <div class="grid border-t border-ink/10 sm:grid-cols-[1.1fr_0.9fr] sm:gap-16">
-      <div class="border-b border-ink/10 py-8 sm:border-b-0 sm:py-10">
+  <section class="glass-stage mx-auto mt-14 max-w-[1400px] rounded-[1.5rem] p-5 sm:mt-16 sm:p-8">
+    <div class="grid gap-4 sm:grid-cols-[1.1fr_0.9fr] sm:gap-5">
+      <div class="glass-panel p-6 sm:p-8">
         <h2 class="display-lg">Send a brief</h2>
         <p class="mt-4 max-w-sm text-base leading-relaxed text-ash">
           Name, location, rough area, budget range and a few sentences. Attach
@@ -35,7 +35,7 @@ const showHours = Boolean(settings.hours) && settings.hours !== 'Monday to Frida
         <a href="/submit" class="quiet-link mt-7">Open the brief</a>
       </div>
 
-      <div class="border-b border-ink/10 py-8 sm:border-b-0 sm:py-10">
+      <div class="glass-panel p-6 sm:p-8">
         <h2 class="display-lg">{whatsappEnabled ? 'WhatsApp' : 'Email'}</h2>
         <p class="mt-4 max-w-sm text-base leading-relaxed text-ash">
           {whatsappEnabled
