@@ -1,15 +1,14 @@
 ---
 import Site from '../layouts/Site.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { getCollection } from 'astro:content';
-import { site } from '../lib/site';
+import { getProjects } from '../lib/projects';
+import { getSettings } from '../lib/settings';
 import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
 
-const projects = (await getCollection('projects')).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+const projects = await getProjects();
+const settings = await getSettings();
 
-const selected = projects.filter((project) => project.data.featured);
+const selected = projects.filter((project) => project.featured);
 const shown = (selected.length > 0 ? selected : projects).slice(0, 3);
 
 // Editorial stagger: wide, tall-and-offset, then centred.
@@ -279,7 +278,7 @@ const ticker = [...disciplines, ...disciplines];
           }
         </div>
         <p class="mt-6 text-xs text-bone/40">
-          Or write to <a class="underline decoration-rosegold underline-offset-4" href={`mailto:${site.email}`}>{site.email}</a>
+          Or write to <a class="underline decoration-rosegold underline-offset-4" href={`mailto:${settings.email}`}>{settings.email}</a>
         </p>
       </div>
     </div>

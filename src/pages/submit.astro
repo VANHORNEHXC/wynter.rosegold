@@ -1,9 +1,10 @@
 ---
 import Site from '../layouts/Site.astro';
-import { site } from '../lib/site';
+import { getSettings } from '../lib/settings';
 import { whatsappEnabled, whatsappNumber, whatsappLink } from '../lib/whatsapp';
 import { budgetBands, projectTypes, timelines } from '../lib/validation';
 
+const settings = await getSettings();
 const sentRef = Astro.url.searchParams.get('ref');
 
 const field =
@@ -273,7 +274,7 @@ const steps = [
               Used only to reply to you. No list, no newsletter. Or email
               <a
                 class="underline decoration-rosegold underline-offset-4"
-                href={`mailto:${site.email}`}>{site.email}</a
+                href={`mailto:${settings.email}`}>{settings.email}</a
               >.
             </p>
           </div>

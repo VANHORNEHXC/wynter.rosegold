@@ -1,0 +1,346 @@
+---
+export const prerender = false;
+
+import Admin from '../../../layouts/Admin.astro';
+import { eq } from 'drizzle-orm';
+import { getDb } from '../../../lib/db';
+import { siteProjects } from '../../../lib/schema';
+import { SESSION_COOKIE, readSession } from '../../../lib/auth';
+import { slugify } from '../../../lib/admin';
+
+if (!readSession(Astro.cookies.get(SESSION_COOKIE)?.value)) {
+  return Astro.redirect('/admin');
+}
+
+const db = getDb();
+if (!db) return new Response('The database is not connected.', { status: 503 });
+
+const slugParam = Astro.params.slug ?? 'new';
+const isNew = slugParam === 'new';
+
+const parseGallery = (value: string) =>
+  value
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [src, ...alt] = line.split('|');
+      return { src: (src ?? '').trim(), alt: alt.join('|').trim() };
+    })
+    .filter((image) => image.src);
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const intent = String(form.get('intent') ?? 'save');
+
+  try {
+    if (intent === 'delete') {
+      if (!isNew) {
+        await db.delete(siteProjects).where(eq(siteProjects.slug, slugParam));
+      }
+      return Astro.redirect('/admin/content?deleted=1');
+    }
+
+    const title = String(form.get('title') ?? '').trim();
+    const slug = slugify(String(form.get('slug') ?? '').trim() || title);
+    const year = Number(form.get('year') ?? '');
+    const position = Number(form.get('position') ?? '0');
+
+    if (!title || !slug) {
+      return Astro.redirect(
+        `/admin/content/${slugParam}?error=${encodeURIComponent('A title is required.')}`,
+      );
+    }
+
+    const values = {
+      slug,
+      title,
+      location: String(form.get('location') ?? '').trim(),
+      year: Number.isFinite(year) ? year : new Date().getFullYear(),
+      discipline: String(form.get('discipline') ?? 'Residential'),
+      summary: String(form.get('summary') ?? '').trim(),
+      body: String(form.get('body') ?? '').trim(),
+      cover: String(form.get('cover') ?? '').trim() || null,
+      coverAlt: String(form.get('coverAlt') ?? '').trim(),
+      gallery: parseGallery(String(form.get('gallery') ?? '')),
+      featured: form.get('featured') === 'on',
+      published: form.get('published') === 'on',
+      position: Number.isFinite(position) ? position : 0,
+      updatedAt: new Date(),
+    };
+
+    if (isNew) {
+      await db.insert(siteProjects).values(values);
+    } else {
+      await db
+        .update(siteProjects)
+        .set(values)
+        .where(eq(siteProjects.slug, slugParam));
+    }
+
+    return Astro.redirect('/admin/content?saved=1');
+  } catch (error) {
+    console.error('[admin] project save failed', error);
+    return Astro.redirect(
+      `/admin/content/${slugParam}?error=${encodeURIComponent(
+        'Could not save. That slug may already be in use.',
+      )}`,
+    );
+  }
+}
+
+const [existing] = isNew
+  ? []
+  : await db
+      .select()
+      .from(siteProjects)
+      .where(eq(siteProjects.slug, slugParam))
+      .limit(1);
+
+if (!isNew && !existing) return Astro.redirect('/admin/content?missing=1');
+
+const error = Astro.url.searchParams.get('error');
+
+const values = {
+  title: existing?.title ?? '',
+  slug: existing?.slug ?? '',
+  location: existing?.location ?? '',
+  year: existing?.year ?? new Date().getFullYear(),
+  discipline: existing?.discipline ?? 'Residential',
+  summary: existing?.summary ?? '',
+  body: existing?.body ?? '',
+  cover: existing?.cover ?? '',
+  coverAlt: existing?.coverAlt ?? '',
+  gallery: (existing?.gallery ?? [])
+    .map((image) => `${image.src} | ${image.alt}`)
+    .join('\n'),
+  featured: existing?.featured ?? false,
+  published: existing?.published ?? false,
+  position: existing?.position ?? 0,
+};
+
+const disciplines = ['Residential', 'Interior', 'Hospitality', 'Adaptive reuse'];
+
+const field =
+  'w-full border border-ink/15 bg-paper px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-ink';
+const labelClass = 'label block text-ash';
+---
+
+<Admin
+  title={isNew ? 'New project' : values.title}
+  heading={isNew ? 'New project' : values.title}
+  description={isNew ? 'Add an entry to the public portfolio.' : `Editing /${values.slug}`}
+>
+  <a
+    slot="actions"
+    href="/admin/content"
+    class="label text-ash transition-colors hover:text-ink"
+  >
+    <span aria-hidden="true">&#8592;</span> All content
+  </a>
+
+  {
+    error && (
+      <p class="mb-6 border border-clay/40 bg-clay/10 px-4 py-3 text-sm text-clay" role="alert">
+        {error}
+      </p>
+    )
+  }
+
+  <form method="post" class="grid gap-10 lg:grid-cols-12">
+    <div class="space-y-8 lg:col-span-8">
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div class="space-y-2 sm:col-span-2">
+          <label class={labelClass} for="title">Title *</label>
+          <input
+            id="title"
+            name="title"
+            required
+            maxlength="120"
+            value={values.title}
+            class={field}
+          />
+        </div>
+
+        <div class="space-y-2">
+          <label class={labelClass} for="slug">Slug</label>
+          <input
+            id="slug"
+            name="slug"
+            maxlength="80"
+            value={values.slug}
+            placeholder="terraced-house"
+            class={field}
+          />
+          <p class="text-xs text-ash">Leave blank to derive it from the title.</p>
+        </div>
+
+        <div class="space-y-2">
+          <label class={labelClass} for="location">Location</label>
+          <input
+            id="location"
+            name="location"
+            maxlength="120"
+            value={values.location}
+            class={field}
+          />
+        </div>
+
+        <div class="space-y-2">
+          <label class={labelClass} for="year">Year</label>
+          <input
+            id="year"
+            name="year"
+            type="number"
+            min="1900"
+            max="2200"
+            value={values.year}
+            class={field}
+          />
+        </div>
+
+        <div class="space-y-2">
+          <label class={labelClass} for="discipline">Discipline</label>
+          <select id="discipline" name="discipline" class={field}>
+            {
+              disciplines.map((option) => (
+                <option value={option} selected={option === values.discipline}>
+                  {option}
+                </option>
+              ))
+            }
+          </select>
+        </div>
+
+        <div class="space-y-2 sm:col-span-2">
+          <label class={labelClass} for="summary">Summary</label>
+          <textarea
+            id="summary"
+            name="summary"
+            rows="2"
+            maxlength="300"
+            class={field}>{values.summary}</textarea>
+        </div>
+
+        <div class="space-y-2 sm:col-span-2">
+          <label class={labelClass} for="body">Body (Markdown)</label>
+          <textarea
+            id="body"
+            name="body"
+            rows="14"
+            class={`${field} font-mono text-[0.8125rem] leading-relaxed`}
+          >{values.body}</textarea>
+          <p class="text-xs text-ash">
+            Blank line between paragraphs. The first paragraph is set larger.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <aside class="space-y-8 lg:col-span-4">
+      <div class="space-y-4 border-t border-ink/12 pt-6 lg:sticky lg:top-32">
+        <div class="space-y-2">
+          <label class={labelClass} for="cover">Cover image URL</label>
+          <input
+            id="cover"
+            name="cover"
+            maxlength="500"
+            value={values.cover}
+            placeholder="/images/ridge-house.jpg"
+            class={field}
+          />
+        </div>
+
+        <div class="space-y-2">
+          <label class={labelClass} for="coverAlt">Cover description</label>
+          <textarea
+            id="coverAlt"
+            name="coverAlt"
+            rows="2"
+            maxlength="300"
+            class={field}>{values.coverAlt}</textarea>
+        </div>
+
+        {
+          values.cover && (
+            <span class="block aspect-[4/3] overflow-hidden bg-sand">
+              <img src={values.cover} alt="" class="h-full w-full object-cover" />
+            </span>
+          )
+        }
+
+        <div class="space-y-2">
+          <label class={labelClass} for="gallery">Gallery</label>
+          <textarea
+            id="gallery"
+            name="gallery"
+            rows="4"
+            placeholder="/images/materials.jpg | Honed travertine and oak."
+            class={`${field} font-mono text-[0.75rem]`}>{values.gallery}</textarea>
+          <p class="text-xs text-ash">One per line: <code>url | description</code></p>
+        </div>
+
+        <div class="space-y-2">
+          <label class={labelClass} for="position">Order</label>
+          <input
+            id="position"
+            name="position"
+            type="number"
+            min="0"
+            max="99"
+            value={values.position}
+            class={field}
+          />
+        </div>
+
+        <div class="flex flex-wrap gap-x-6 gap-y-3 border-t border-ink/12 pt-4 text-sm">
+          <label class="flex items-center gap-2">
+            <input type="checkbox" name="published" checked={values.published} />
+            Published
+          </label>
+          <label class="flex items-center gap-2">
+            <input type="checkbox" name="featured" checked={values.featured} />
+            Featured
+          </label>
+        </div>
+
+        <div class="space-y-3 border-t border-ink/12 pt-5">
+          <button
+            type="submit"
+            class="w-full bg-ink px-5 py-3 text-[0.6875rem] uppercase tracking-[0.18em] text-bone transition-colors hover:bg-clay"
+          >
+            Save project
+          </button>
+          {
+            !isNew && values.published && (
+              <a
+                href={`/projects/${values.slug}`}
+                target="_blank"
+                rel="noopener"
+                class="label block text-center text-ash transition-colors hover:text-ink"
+              >
+                View on site <span aria-hidden="true">&#8599;</span>
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </aside>
+
+    {
+      !isNew && (
+        <div class="lg:col-span-12">
+          <button
+            type="submit"
+            name="intent"
+            value="delete"
+            class="label border border-clay/40 px-5 py-2.5 text-clay transition-colors hover:bg-clay hover:text-bone"
+            onclick="return confirm('Delete this project? This cannot be undone.')"
+          >
+            Delete project
+          </button>
+        </div>
+      )
+    }
+  </form>
+</Admin>

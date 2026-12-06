@@ -1,40 +1,26 @@
 ---
 import Site from '../../layouts/Site.astro';
-import { getCollection, render } from 'astro:content';
+import { getProjects } from '../../lib/projects';
+import { marked } from 'marked';
 
 export async function getStaticPaths() {
-  const projects = (await getCollection('projects')).sort(
-    (a, b) => a.data.order - b.data.order,
-  );
+  const projects = await getProjects();
 
   return projects.map((project, i) => ({
-    params: { slug: project.id },
+    params: { slug: project.slug },
     props: {
       project,
-      next: projects[(i + 1) % projects.length],
+      next:
+        projects.length > 1 ? projects[(i + 1) % projects.length] : null,
     },
   }));
 }
 
 const { project, next } = Astro.props;
-const { Content } = await render(project);
-const {
-  title,
-  location,
-  year,
-  discipline,
-  summary,
-  cover,
-  coverAlt,
-  gallery,
-  tone,
-} = project.data;
+const { title, location, year, discipline, summary, cover, coverAlt, gallery } =
+  project;
 
-const plates: Record<string, string> = {
-  clay: 'bg-linear-to-br from-rosegold/35 to-sand',
-  moss: 'bg-linear-to-br from-moss/30 to-sand',
-  sand: 'bg-linear-to-br from-sand to-paper',
-};
+const body = marked.parse(project.body, { async: false }) as string;
 ---
 
 <Site title={title} description={summary}>
@@ -68,7 +54,7 @@ const plates: Record<string, string> = {
             class="h-[48vh] w-full object-cover sm:h-[70vh]"
           />
         ) : (
-          <div class:list={['h-[48vh] w-full sm:h-[70vh]', plates[tone] ?? plates.sand]} />
+          <div class="h-[48vh] w-full bg-linear-to-br from-rosegold/25 to-sand sm:h-[70vh]" />
         )
       }
     </figure>
@@ -95,9 +81,8 @@ const plates: Record<string, string> = {
         <p class="label text-ash lg:col-span-3">The project</p>
         <div
           class="space-y-6 text-[1.0625rem] leading-[1.75] text-ink/85 lg:col-span-7 [&>p:first-of-type]:font-display [&>p:first-of-type]:text-[1.6rem] [&>p:first-of-type]:leading-[1.25] [&>p:first-of-type]:text-ink"
-        >
-          <Content />
-        </div>
+          set:html={body}
+        />
       </div>
 
       {
@@ -105,7 +90,7 @@ const plates: Record<string, string> = {
           <div class="grid gap-6 pb-4 sm:grid-cols-2">
             {gallery.map((shot) => (
               <figure>
-                <div class="aspect-[4/3] overflow-hidden bg-sand">
+                <div class="aspect-4/3 overflow-hidden bg-sand">
                   <img
                     src={shot.src}
                     alt={shot.alt}
@@ -120,18 +105,24 @@ const plates: Record<string, string> = {
         )
       }
 
-      <div class="mt-16 border-t border-ink/12 pt-8">
-        <p class="label text-ash">Next project</p>
-        <a
-          href={`/projects/${next.id}`}
-          class="group mt-4 flex items-baseline justify-between gap-6"
-        >
-          <h2 class="display-lg transition-colors group-hover:text-clay">
-            {next.data.title}
-          </h2>
-          <span class="text-xl text-ash" aria-hidden="true">&#8594;</span>
-        </a>
-      </div>
+      {
+        next && (
+          <div class="mt-16 border-t border-ink/12 pt-8">
+            <p class="label text-ash">Next project</p>
+            <a
+              href={`/projects/${next.slug}`}
+              class="group mt-4 flex items-baseline justify-between gap-6"
+            >
+              <h2 class="display-lg transition-colors group-hover:text-clay">
+                {next.title}
+              </h2>
+              <span class="text-xl text-ash" aria-hidden="true">
+                &#8594;
+              </span>
+            </a>
+          </div>
+        )
+      }
 
       <div class="mt-14 flex flex-wrap items-center gap-4">
         <a

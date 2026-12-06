@@ -1,0 +1,108 @@
+---
+export const prerender = false;
+
+import Admin from '../../../layouts/Admin.astro';
+import { desc } from 'drizzle-orm';
+import { getDb } from '../../../lib/db';
+import { projects } from '../../../lib/schema';
+import { SESSION_COOKIE, readSession } from '../../../lib/auth';
+import {
+  formatDate,
+  isStatus,
+  statusLabels,
+  statusTone,
+  statuses,
+  type EnquiryStatus,
+} from '../../../lib/admin';
+
+if (!readSession(Astro.cookies.get(SESSION_COOKIE)?.value)) {
+  return Astro.redirect('/admin');
+}
+
+const filterParam = Astro.url.searchParams.get('status');
+const filter: EnquiryStatus | null = isStatus(filterParam) ? filterParam : null;
+
+const db = getDb();
+const all = db
+  ? await db.select().from(projects).orderBy(desc(projects.createdAt)).limit(300)
+  : [];
+
+const rows = filter ? all.filter((row) => row.status === filter) : all;
+
+const tabs = [
+  { key: '', label: 'All', count: all.length },
+  ...statuses.map((status) => ({
+    key: status,
+    label: statusLabels[status],
+    count: all.filter((row) => row.status === status).length,
+  })),
+];
+---
+
+<Admin
+  title="Enquiries"
+  heading="Enquiries"
+  description="Every brief, from first message to decision."
+>
+  <div class="flex flex-wrap gap-2 border-b border-ink/12 pb-4">
+    {
+      tabs.map((tab) => {
+        const active = (filter ?? '') === tab.key;
+        const href = tab.key ? `/admin/enquiries?status=${tab.key}` : '/admin/enquiries';
+        return (
+          <a
+            href={href}
+            class:list={[
+              'label border px-3 py-2 transition-colors',
+              active
+                ? 'border-ink bg-ink text-bone'
+                : 'border-ink/15 text-ash hover:border-ink hover:text-ink',
+            ]}
+          >
+            {tab.label} <span class="num">{tab.count}</span>
+          </a>
+        );
+      })
+    }
+  </div>
+
+  {
+    rows.length === 0 ? (
+      <p class="mt-10 text-sm text-ash">
+        No enquiries in this view yet.
+      </p>
+    ) : (
+      <ul class="mt-2 divide-y divide-ink/10">
+        {rows.map((row) => (
+          <li>
+            <a
+              href={`/admin/enquiries/${row.id}`}
+              class="grid gap-1 py-5 transition-colors hover:text-clay sm:grid-cols-[7.5rem_1fr_1fr_8.5rem] sm:items-baseline sm:gap-4"
+            >
+              <span class="label num text-ash">{row.ref}</span>
+              <span>
+                <span class="block text-sm font-medium">{row.name}</span>
+                <span class="block text-xs text-ash">{row.email}</span>
+              </span>
+              <span class="text-xs text-ash">
+                {row.projectType}
+                {row.location ? ` · ${row.location}` : ''}
+              </span>
+              <span class="flex items-baseline justify-between gap-3 sm:justify-end">
+                <span class="text-xs text-ash">{formatDate(row.createdAt)}</span>
+                <span
+                  class:list={[
+                    'label px-2 py-1',
+                    statusTone[row.status as EnquiryStatus] ?? 'bg-sand text-ink/70',
+                  ]}
+                >
+                  {statusLabels[row.status as EnquiryStatus] ?? row.status}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Admin>

@@ -1,0 +1,239 @@
+---
+export const prerender = false;
+
+import Admin from '../../layouts/Admin.astro';
+import {
+  RESEND_API_KEY,
+  INTAKE_NOTIFY_TO,
+  INTAKE_NOTIFY_FROM,
+  VERCEL_DEPLOY_HOOK_URL,
+} from 'astro:env/server';
+import { SESSION_COOKIE, readSession } from '../../lib/auth';
+import {
+  editableSettings,
+  getSettings,
+  phoneHrefFor,
+  saveSettings,
+} from '../../lib/settings';
+import { whatsappEnabled, whatsappNumber } from '../../lib/whatsapp';
+
+const admin = readSession(Astro.cookies.get(SESSION_COOKIE)?.value);
+if (!admin) return Astro.redirect('/admin');
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const input: Record<string, string> = {};
+
+  for (const key of editableSettings) {
+    input[key] = String(form.get(key) ?? '');
+  }
+  input.phoneHref = phoneHrefFor(input.phone ?? '');
+
+  try {
+    await saveSettings(input);
+    return Astro.redirect('/admin/settings?saved=1');
+  } catch (error) {
+    console.error('[admin] settings save failed', error);
+    return Astro.redirect('/admin/settings?error=1');
+  }
+}
+
+const settings = await getSettings();
+
+const saved = Astro.url.searchParams.get('saved');
+const error = Astro.url.searchParams.get('error');
+const publish = Astro.url.searchParams.get('publish');
+
+const blobConfigured = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const resendConfigured = Boolean(
+  RESEND_API_KEY && INTAKE_NOTIFY_TO && INTAKE_NOTIFY_FROM,
+);
+
+const integrations = [
+  {
+    label: 'WhatsApp',
+    on: whatsappEnabled,
+    detail: whatsappEnabled ? `+${whatsappNumber}` : 'PUBLIC_WHATSAPP_NUMBER not set',
+  },
+  {
+    label: 'Email notifications',
+    on: resendConfigured,
+    detail: resendConfigured ? INTAKE_NOTIFY_TO : 'Resend keys not set',
+  },
+  {
+    label: 'File uploads',
+    on: blobConfigured,
+    detail: blobConfigured ? 'Vercel Blob connected' : 'BLOB_READ_WRITE_TOKEN not set',
+  },
+  {
+    label: 'Publish hook',
+    on: Boolean(VERCEL_DEPLOY_HOOK_URL),
+    detail: VERCEL_DEPLOY_HOOK_URL ? 'Deploy hook configured' : 'VERCEL_DEPLOY_HOOK_URL not set',
+  },
+];
+
+const fields = [
+  { key: 'name', label: 'Studio name', type: 'text' },
+  { key: 'tagline', label: 'Tagline', type: 'text' },
+  { key: 'description', label: 'Meta description', type: 'textarea' },
+  { key: 'email', label: 'Email', type: 'email' },
+  { key: 'phone', label: 'Phone', type: 'tel' },
+  { key: 'city', label: 'Studio address', type: 'text' },
+  { key: 'hours', label: 'Hours', type: 'text' },
+  { key: 'instagram', label: 'Instagram URL', type: 'url' },
+  { key: 'instagramHandle', label: 'Instagram handle', type: 'text' },
+] as const;
+
+const field =
+  'w-full border border-ink/15 bg-paper px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-ink';
+const labelClass = 'label block text-ash';
+---
+
+<Admin
+  title="Settings"
+  heading="Studio settings"
+  description="The details the public site reads at build time, plus the services behind the intake."
+>
+  <a
+    slot="actions"
+    href="/"
+    target="_blank"
+    rel="noopener"
+    class="label text-ash transition-colors hover:text-ink"
+  >
+    View site <span aria-hidden="true">&#8599;</span>
+  </a>
+
+  {
+    saved && (
+      <p class="mb-6 border border-moss/30 bg-moss/10 px-4 py-3 text-sm text-moss">
+        Settings saved. Publish to put them live.
+      </p>
+    )
+  }
+  {
+    error && (
+      <p class="mb-6 border border-clay/40 bg-clay/10 px-4 py-3 text-sm text-clay">
+        Could not save. Check the database connection.
+      </p>
+    )
+  }
+  {
+    publish === 'ok' && (
+      <p class="mb-6 border border-moss/30 bg-moss/10 px-4 py-3 text-sm text-moss">
+        Deploy triggered. The site rebuilds in a minute or two.
+      </p>
+    )
+  }
+  {
+    publish === 'unconfigured' && (
+      <p class="mb-6 border border-clay/40 bg-clay/10 px-4 py-3 text-sm text-clay">
+        No deploy hook configured. Add <code>VERCEL_DEPLOY_HOOK_URL</code> in
+        Vercel to publish from here.
+      </p>
+    )
+  }
+  {
+    publish === 'failed' && (
+      <p class="mb-6 border border-clay/40 bg-clay/10 px-4 py-3 text-sm text-clay">
+        The deploy hook refused the call. Check the URL in Vercel.
+      </p>
+    )
+  }
+
+  <div class="grid gap-10 lg:grid-cols-12">
+    <form method="post" class="lg:col-span-7">
+      <div class="grid gap-5 sm:grid-cols-2">
+        {
+          fields.map((item) => (
+            <div
+              class:list={[
+                'space-y-2',
+                item.type === 'textarea' ? 'sm:col-span-2' : '',
+              ]}
+            >
+              <label class={labelClass} for={item.key}>
+                {item.label}
+              </label>
+              {item.type === 'textarea' ? (
+                <textarea
+                  id={item.key}
+                  name={item.key}
+                  rows="2"
+                  maxlength="400"
+                  class={field}>{settings[item.key]}</textarea>
+              ) : (
+                <input
+                  id={item.key}
+                  name={item.key}
+                  type={item.type}
+                  maxlength="300"
+                  value={settings[item.key]}
+                  class={field}
+                />
+              )}
+            </div>
+          ))
+        }
+      </div>
+
+      <button
+        type="submit"
+        class="mt-8 bg-ink px-6 py-3 text-[0.6875rem] uppercase tracking-[0.18em] text-bone transition-colors hover:bg-clay"
+      >
+        Save settings
+      </button>
+    </form>
+
+    <aside class="space-y-8 lg:col-span-4 lg:col-start-9">
+      <div class="border-t border-ink/12 pt-6">
+        <p class="label text-ash">Publish</p>
+        <p class="mt-3 text-sm leading-relaxed text-ash">
+          The public pages are static, so edits appear after the next build.
+        </p>
+        <form method="post" action="/api/admin/publish" class="mt-4">
+          <button
+            type="submit"
+            class="w-full border border-ink px-5 py-3 text-[0.6875rem] uppercase tracking-[0.18em] text-ink transition-colors hover:bg-ink hover:text-bone"
+          >
+            Publish changes
+          </button>
+        </form>
+      </div>
+
+      <div class="border-t border-ink/12 pt-6">
+        <p class="label text-ash">Integrations</p>
+        <ul class="mt-4 space-y-3 text-sm">
+          {
+            integrations.map((item) => (
+              <li class="flex items-baseline justify-between gap-4">
+                <span class="text-ink/80">{item.label}</span>
+                <span class="flex items-center gap-2 text-xs text-ash">
+                  <span
+                    class:list={[
+                      'inline-block h-1.5 w-1.5 rounded-full',
+                      item.on ? 'bg-moss' : 'bg-clay/60',
+                    ]}
+                  />
+                  {item.detail}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-4 text-xs leading-relaxed text-ash">
+          These are environment variables in Vercel, not editable here.
+        </p>
+      </div>
+
+      <div class="border-t border-ink/12 pt-6">
+        <p class="label text-ash">Account</p>
+        <p class="mt-3 text-sm">{admin}</p>
+        <p class="mt-1 text-xs leading-relaxed text-ash">
+          Change the password in <code>.env</code> and in Vercel &rarr;
+          Environment Variables. Sessions last twelve hours.
+        </p>
+      </div>
+    </aside>
+  </div>
+</Admin>

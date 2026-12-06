@@ -1,6 +1,7 @@
 ---
-import { site } from '../lib/site';
+import { getSettings } from '../lib/settings';
 
+const settings = await getSettings();
 const path = Astro.url.pathname;
 
 const links = [
@@ -22,7 +23,7 @@ const isActive = (href: string) =>
       <span
         class="font-display text-[1.4rem] leading-none tracking-tight text-ink transition-colors group-hover:text-clay sm:text-[1.6rem]"
       >
-        {site.name}
+        {settings.name}
       </span>
       <span
         class="mt-1.5 hidden text-[0.5rem] uppercase tracking-[0.34em] text-ash sm:block"
@@ -47,7 +48,7 @@ const isActive = (href: string) =>
         ))
       }
       <a
-        href={site.instagram}
+        href={settings.instagram}
         target="_blank"
         rel="noopener"
         class="label hidden text-ash transition-colors hover:text-ink md:block"

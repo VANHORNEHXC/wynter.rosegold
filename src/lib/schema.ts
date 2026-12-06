@@ -1,6 +1,9 @@
+import { sql } from 'drizzle-orm';
 import {
+  boolean,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -73,6 +76,46 @@ export const waMessages = pgTable(
   },
   (table) => [index('wa_messages_wa_id_idx').on(table.waId)],
 );
+
+/**
+ * Public portfolio entries, edited from /admin/content. The site reads these at
+ * build time, so an edit goes live on the next deploy.
+ */
+export const siteProjects = pgTable(
+  'site_projects',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    slug: text('slug').notNull().unique(),
+    title: text('title').notNull(),
+    location: text('location').notNull().default(''),
+    year: integer('year').notNull(),
+    discipline: text('discipline').notNull().default('Residential'),
+    summary: text('summary').notNull().default(''),
+    body: text('body').notNull().default(''),
+    cover: text('cover'),
+    coverAlt: text('cover_alt').notNull().default(''),
+    gallery: jsonb('gallery')
+      .$type<Array<{ src: string; alt: string }>>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    featured: boolean('featured').notNull().default(false),
+    published: boolean('published').notNull().default(true),
+    position: integer('position').notNull().default(0),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index('site_projects_position_idx').on(table.position)],
+);
+
+/** Studio details edited from /admin/settings, one row per field. */
+export const siteSettings = pgTable('site_settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull().default(''),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
 
 /** Follow-up log: calls made, quotes sent, decisions taken. */
 export const projectNotes = pgTable(

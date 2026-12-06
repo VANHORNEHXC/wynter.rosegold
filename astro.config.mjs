@@ -42,6 +42,26 @@ export default defineConfig({
         optional: true,
         default: '',
       }),
+
+      // Studio admin at /admin. Credentials live in .env, never in the repo.
+      ADMIN_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      ADMIN_PASSWORD: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      // Signs the session cookie. Rotating it signs everyone out.
+      ADMIN_SESSION_SECRET: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      // Vercel deploy hook the admin calls after editing content.
+      VERCEL_DEPLOY_HOOK_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
     },
   },
 });

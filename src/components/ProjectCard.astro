@@ -1,8 +1,8 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import type { SiteProject } from '../lib/projects';
 
 interface Props {
-  project: CollectionEntry<'projects'>;
+  project: SiteProject;
   index?: number;
   ratio?: string;
   showSummary?: boolean;
@@ -14,20 +14,11 @@ const {
   ratio = 'aspect-[4/5]',
   showSummary = false,
 } = Astro.props;
-const { title, location, year, discipline, summary, cover, coverAlt, tone } =
-  project.data;
 
-// Fallback plate if a project has no photograph yet.
-const plates: Record<string, string> = {
-  clay: 'bg-linear-to-br from-rosegold/35 to-sand',
-  moss: 'bg-linear-to-br from-moss/30 to-sand',
-  sand: 'bg-linear-to-br from-sand to-paper',
-};
-
-const plate = plates[tone] ?? plates.sand;
+const { title, location, year, discipline, summary, cover, coverAlt } = project;
 ---
 
-<a href={`/projects/${project.id}`} class="group block">
+<a href={`/projects/${project.slug}`} class="group block">
   <div class:list={['relative overflow-hidden bg-sand', ratio]}>
     {
       cover ? (
@@ -39,7 +30,7 @@ const plate = plates[tone] ?? plates.sand;
           class="h-full w-full object-cover transition-transform duration-[1400ms] ease-out-quint group-hover:scale-[1.04]"
         />
       ) : (
-        <div class:list={['h-full w-full', plate]} />
+        <div class="h-full w-full bg-linear-to-br from-rosegold/25 to-sand"></div>
       )
     }
     <span

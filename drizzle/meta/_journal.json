@@ -8,6 +8,13 @@
       "when": 1796522438965,
       "tag": "0000_outstanding_dreadnoughts",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796524988064,
+      "tag": "0001_purple_spirit",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,30 @@
+---
+import Base from './Base.astro';
+import AdminNav from '../components/AdminNav.astro';
+
+interface Props {
+  title: string;
+  heading?: string;
+  description?: string;
+}
+
+const { title, heading, description } = Astro.props;
+---
+
+<Base title={title}>
+  <AdminNav slot="header" />
+  <div class="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 sm:py-10">
+    {
+      heading && (
+        <header class="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-ink/12 pb-4">
+          <div>
+            <h1 class="display-md">{heading}</h1>
+            {description && <p class="mt-2 text-sm text-ash">{description}</p>}
+          </div>
+          <slot name="actions" />
+        </header>
+      )
+    }
+    <slot />
+  </div>
+</Base>

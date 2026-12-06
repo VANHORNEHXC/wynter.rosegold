@@ -1,7 +1,9 @@
 ---
 import Site from '../layouts/Site.astro';
-import { site } from '../lib/site';
+import { getSettings } from '../lib/settings';
 import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
+
+const settings = await getSettings();
 ---
 
 <Site title="Contact" description="Studio contact details and how to start a project.">
@@ -75,16 +77,16 @@ import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
       <div>
         <dt class="label text-ash">Email</dt>
         <dd class="mt-3">
-          <a class="transition-colors hover:text-clay" href={`mailto:${site.email}`}
-            >{site.email}</a
+          <a class="transition-colors hover:text-clay" href={`mailto:${settings.email}`}
+            >{settings.email}</a
           >
         </dd>
       </div>
       <div>
         <dt class="label text-ash">Phone</dt>
         <dd class="mt-3">
-          <a class="transition-colors hover:text-clay" href={`tel:${site.phoneHref}`}
-            >{site.phone}</a
+          <a class="transition-colors hover:text-clay" href={`tel:${settings.phoneHref}`}
+            >{settings.phone}</a
           >
         </dd>
       </div>
@@ -93,19 +95,19 @@ import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
         <dd class="mt-3">
           <a
             class="transition-colors hover:text-clay"
-            href={site.instagram}
+            href={settings.instagram}
             target="_blank"
-            rel="noopener">{site.instagramHandle}</a
+            rel="noopener">{settings.instagramHandle}</a
           >
         </dd>
       </div>
       <div>
         <dt class="label text-ash">Studio</dt>
-        <dd class="mt-3 text-ash">{site.city}</dd>
+        <dd class="mt-3 text-ash">{settings.city}</dd>
       </div>
       <div>
         <dt class="label text-ash">Hours</dt>
-        <dd class="mt-3 text-ash">{site.hours}</dd>
+        <dd class="mt-3 text-ash">{settings.hours}</dd>
       </div>
     </dl>
   </section>

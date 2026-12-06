@@ -1,0 +1,264 @@
+---
+export const prerender = false;
+
+import Admin from '../../../layouts/Admin.astro';
+import { desc, eq } from 'drizzle-orm';
+import { getDb } from '../../../lib/db';
+import { projectFiles, projectNotes, projects } from '../../../lib/schema';
+import { SESSION_COOKIE, readSession } from '../../../lib/auth';
+import {
+  formatDate,
+  formatDateTime,
+  isStatus,
+  statusLabels,
+  statusTone,
+  statuses,
+  type EnquiryStatus,
+} from '../../../lib/admin';
+import { whatsappEnabled, whatsappLink } from '../../../lib/whatsapp';
+
+if (!readSession(Astro.cookies.get(SESSION_COOKIE)?.value)) {
+  return Astro.redirect('/admin');
+}
+
+const db = getDb();
+const id = Astro.params.id ?? '';
+
+if (!db) {
+  return new Response('The database is not connected.', { status: 503 });
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+if (!UUID.test(id)) return Astro.redirect('/admin/enquiries');
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const intent = String(form.get('intent') ?? '');
+
+  try {
+    if (intent === 'status') {
+      const next = String(form.get('status') ?? '');
+      if (isStatus(next)) {
+        await db
+          .update(projects)
+          .set({ status: next })
+          .where(eq(projects.id, id));
+      }
+    }
+
+    if (intent === 'note') {
+      const body = String(form.get('body') ?? '').trim();
+      if (body) {
+        await db.insert(projectNotes).values({ projectId: id, body });
+      }
+    }
+  } catch (error) {
+    console.error('[admin] update failed', error);
+  }
+
+  return Astro.redirect(`/admin/enquiries/${id}`);
+}
+
+const [row] = await db
+  .select()
+  .from(projects)
+  .where(eq(projects.id, id))
+  .limit(1);
+
+if (!row) return Astro.redirect('/admin/enquiries');
+
+const files = await db
+  .select()
+  .from(projectFiles)
+  .where(eq(projectFiles.projectId, id));
+
+const notes = await db
+  .select()
+  .from(projectNotes)
+  .where(eq(projectNotes.projectId, id))
+  .orderBy(desc(projectNotes.createdAt));
+
+const status = (isStatus(row.status) ? row.status : 'new') as EnquiryStatus;
+
+const details: Array<[string, string]> = [
+  ['Email', row.email],
+  ['Phone', row.phone ?? '—'],
+  ['Project type', row.projectType],
+  ['Location', row.location ?? '—'],
+  ['Area', row.areaSqft ? `${row.areaSqft.toLocaleString('en-GB')} sq ft` : '—'],
+  ['Budget', row.budgetBand ?? '—'],
+  ['Timeline', row.timeline ?? '—'],
+  ['Received', formatDateTime(row.createdAt)],
+  ['Source', row.source],
+];
+
+const field =
+  'w-full border border-ink/15 bg-paper px-3 py-2.5 text-sm outline-none transition-colors focus:border-ink';
+---
+
+<Admin title={row.ref} heading={row.name} description={`${row.ref} · ${row.projectType}`}>
+  <a
+    slot="actions"
+    href="/admin/enquiries"
+    class="label text-ash transition-colors hover:text-ink"
+  >
+    <span aria-hidden="true">&#8592;</span> All enquiries
+  </a>
+
+  <div class="grid gap-10 lg:grid-cols-12">
+    <div class="lg:col-span-8">
+      <div class="flex flex-wrap items-center gap-3">
+        <span
+          class:list={['label px-2.5 py-1.5', statusTone[status]]}
+        >
+          {statusLabels[status]}
+        </span>
+        <span class="label num text-ash">{row.ref}</span>
+      </div>
+
+      <dl
+        class="mt-6 grid gap-x-8 gap-y-4 border-y border-ink/12 py-6 text-sm sm:grid-cols-2"
+      >
+        {
+          details.map(([label, value]) => (
+            <div class="flex justify-between gap-6 border-b border-ink/5 pb-2 sm:block sm:border-0 sm:pb-0">
+              <dt class="label text-ash">{label}</dt>
+              <dd class="mt-1.5 break-words text-right sm:text-left">{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <section class="mt-8">
+        <h2 class="label text-ash">The brief</h2>
+        <div class="mt-4 whitespace-pre-wrap text-[0.9375rem] leading-relaxed text-ink/85">{row.message ?? '—'}</div>
+      </section>
+
+      <section class="mt-10">
+        <h2 class="label text-ash">Attachments ({files.length})</h2>
+        {
+          files.length === 0 ? (
+            <p class="mt-3 text-sm text-ash">None sent with this brief.</p>
+          ) : (
+            <ul class="mt-3 divide-y divide-ink/10 border-y border-ink/12">
+              {files.map((file) => (
+                <li class="flex flex-wrap items-baseline justify-between gap-3 py-3">
+                  <a
+                    href={file.url}
+                    target="_blank"
+                    rel="noopener"
+                    class="text-sm underline decoration-rosegold underline-offset-4 hover:text-clay"
+                  >
+                    {file.filename}
+                  </a>
+                  <span class="label num text-ash">
+                    {Math.max(1, Math.round(file.bytes / 1024))} KB
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </section>
+
+      <section class="mt-10">
+        <h2 class="label text-ash">Notes</h2>
+
+        <form method="post" class="mt-4">
+          <input type="hidden" name="intent" value="note" />
+          <textarea
+            name="body"
+            rows="3"
+            required
+            maxlength="2000"
+            placeholder="Called on Tuesday, sending a fee proposal."
+            class={field}></textarea>
+          <button
+            type="submit"
+            class="mt-3 bg-ink px-5 py-2.5 text-[0.6875rem] uppercase tracking-[0.18em] text-bone transition-colors hover:bg-clay"
+          >
+            Add note
+          </button>
+        </form>
+
+        {
+          notes.length > 0 && (
+            <ul class="mt-6 space-y-4 border-t border-ink/12 pt-5">
+              {notes.map((note) => (
+                <li>
+                  <p class="text-sm leading-relaxed whitespace-pre-wrap">{note.body}</p>
+                  <p class="label mt-2 text-ash">{formatDate(note.createdAt)}</p>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </section>
+    </div>
+
+    <aside class="lg:col-span-4">
+      <div class="space-y-8 border-t border-ink/12 pt-6 lg:sticky lg:top-32">
+        <form method="post">
+          <input type="hidden" name="intent" value="status" />
+          <label class="label block text-ash" for="status">Move to</label>
+          <select id="status" name="status" class={`${field} mt-2`}>
+            {
+              statuses.map((option) => (
+                <option value={option} selected={option === status}>
+                  {statusLabels[option]}
+                </option>
+              ))
+            }
+          </select>
+          <button
+            type="submit"
+            class="mt-3 w-full bg-ink px-5 py-2.5 text-[0.6875rem] uppercase tracking-[0.18em] text-bone transition-colors hover:bg-clay"
+          >
+            Update status
+          </button>
+        </form>
+
+        <div class="border-t border-ink/12 pt-6">
+          <p class="label text-ash">Reply</p>
+          <div class="mt-3 space-y-2 text-sm">
+            <a
+              class="block underline decoration-rosegold underline-offset-4 hover:text-clay"
+              href={`mailto:${row.email}?subject=${encodeURIComponent(`Your brief ${row.ref}`)}`}
+            >
+              {row.email}
+            </a>
+            {
+              row.phone && (
+                <a class="block text-ink/70 hover:text-clay" href={`tel:${row.phone}`}>
+                  {row.phone}
+                </a>
+              )
+            }
+            {
+              whatsappEnabled && (
+                <a
+                  class="block text-ink/70 hover:text-clay"
+                  href={whatsappLink(
+                    `Hello ${row.name.split(' ')[0]}, thank you for the brief ${row.ref}.`,
+                  )}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  WhatsApp
+                </a>
+              )
+            }
+          </div>
+        </div>
+
+        <div class="border-t border-ink/12 pt-6">
+          <p class="label text-ash">Reference</p>
+          <p class="mt-2 font-display text-2xl num">{row.ref}</p>
+          <p class="mt-2 text-xs leading-relaxed text-ash">
+            Quote this in WhatsApp so the chat stays attached to the brief.
+          </p>
+        </div>
+      </div>
+    </aside>
+  </div>
+</Admin>
