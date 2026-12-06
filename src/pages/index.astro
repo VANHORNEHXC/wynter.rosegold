@@ -1,15 +1,15 @@
 ---
 import Site from '../layouts/Site.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { getProjects } from '../lib/projects';
+import { getProjects, localizeProjects } from '../lib/projects';
 import { getSettings } from '../lib/settings';
-import { dictionary, localizeSettings } from '../lib/i18n';
+import { dictionary, localizeSettings, whatsappText } from '../lib/i18n';
 import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
 
 const locale = Astro.locals.locale;
 const t = dictionary(locale);
-const projects = await getProjects();
-const settings = localizeSettings(await getSettings(), locale);
+const projects = await localizeProjects(await getProjects(), locale);
+const settings = await localizeSettings(await getSettings(), locale);
 const selected = projects.filter((project) => project.featured);
 const shown = selected.length > 0 ? selected : projects.slice(0, 3);
 
@@ -35,7 +35,7 @@ const hasHeroMedia = Boolean(settings.homeHeroImage || settings.homeHeroVideo);
               whatsappEnabled && (
                 <a
                   href={whatsappLink(
-                    'Hello Wynter, I found your site and would like to talk about a project.',
+                    whatsappText(locale, 'found'),
                   )}
                   target="_blank"
                   rel="noopener"
@@ -125,7 +125,7 @@ const hasHeroMedia = Boolean(settings.homeHeroImage || settings.homeHeroVideo);
             whatsappEnabled && (
               <a
                 href={whatsappLink(
-                  'Hello Wynter, I would like to discuss a project.',
+                  whatsappText(locale, 'project'),
                 )}
                 target="_blank"
                 rel="noopener"

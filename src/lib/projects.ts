@@ -3,6 +3,9 @@ import { eq, like } from 'drizzle-orm';
 import { getDb } from './db';
 import { siteProjects, siteSettings } from './schema';
 import { isSampleImage, normalizeGallery, type ProjectMedia } from './media';
+import { translateMany, type TranslationInput } from './translate';
+import type { Locale } from './i18n';
+import { marked } from 'marked';
 
 export type SiteProject = {
   slug: string;
@@ -12,6 +15,7 @@ export type SiteProject = {
   discipline: string;
   summary: string;
   body: string;
+  translatedBodyHtml?: string;
   cover: string | null;
   coverAlt: string;
   gallery: ProjectMedia[];
@@ -121,4 +125,40 @@ export async function getProjects({
 export async function getProject(slug: string): Promise<SiteProject | null> {
   const projects = await getProjects({ includeDrafts: true });
   return projects.find((project) => project.slug === slug) ?? null;
+}
+
+/** Localize every visitor-visible project field, keeping slugs and media URLs stable. */
+export async function localizeProjects(
+  projects: SiteProject[],
+  locale: Locale,
+): Promise<SiteProject[]> {
+  if (locale === 'en' || projects.length === 0) return projects;
+  const fields: (keyof Pick<SiteProject, 'title' | 'location' | 'discipline' | 'summary' | 'coverAlt'>)[] =
+    ['title', 'location', 'discipline', 'summary', 'coverAlt'];
+  const inputs: TranslationInput[] = [];
+  for (const project of projects) {
+    for (const field of fields) inputs.push({ text: project[field] });
+    for (const shot of project.gallery) {
+      inputs.push({ text: shot.alt }, { text: shot.caption });
+    }
+  }
+  const output = await translateMany(locale, inputs);
+  let index = 0;
+  return projects.map((project) => {
+    const translated = { ...project, gallery: project.gallery.map((shot) => ({ ...shot })) };
+    for (const field of fields) translated[field] = output[index++];
+    for (const shot of translated.gallery) {
+      shot.alt = output[index++];
+      shot.caption = output[index++];
+    }
+    return translated;
+  });
+}
+
+/** DeepL's HTML mode preserves the Markdown rendering and its links. */
+export async function localizeProjectBody(project: SiteProject, locale: Locale): Promise<SiteProject> {
+  if (locale === 'en' || !project.body.trim()) return project;
+  const html = marked.parse(project.body, { async: false }) as string;
+  const [translatedBodyHtml] = await translateMany(locale, [{ text: html, format: 'html' }]);
+  return { ...project, translatedBodyHtml };
 }

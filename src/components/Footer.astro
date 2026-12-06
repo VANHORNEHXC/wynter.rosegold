@@ -1,7 +1,7 @@
 ---
 import type { StudioSettings } from '../lib/settings';
 import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
-import { dictionary } from '../lib/i18n';
+import { dictionary, whatsappText } from '../lib/i18n';
 
 interface Props { settings: StudioSettings }
 const { settings } = Astro.props;
@@ -39,7 +39,7 @@ const showHours = Boolean(settings.hours) && settings.hours !== 'Monday to Frida
                 <a
                   class="inline-flex min-h-11 items-center transition-colors hover:text-bone"
                   href={whatsappLink(
-                    'Hello Wynter, I would like to discuss a project.',
+                    whatsappText(Astro.locals.locale, 'project'),
                   )}
                   target="_blank"
                   rel="noopener"

@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { notLike, sql } from 'drizzle-orm';
 import { getDb } from './db';
 import { siteSettings } from './schema';
 import { site } from './site';
@@ -145,7 +145,8 @@ export async function getSettings(): Promise<StudioSettings> {
   if (!db) return defaultSettings;
 
   try {
-    const rows = await db.select().from(siteSettings);
+    const rows = await db.select().from(siteSettings)
+      .where(notLike(siteSettings.key, 'auto_translation:%'));
     if (rows.length === 0) return defaultSettings;
 
     const merged: StudioSettings = {

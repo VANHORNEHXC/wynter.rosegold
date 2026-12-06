@@ -2,6 +2,7 @@ import { defaultSettings, translatableSettings, type StudioSettings } from './se
 import { en, type Dictionary } from './locales/en';
 import { es } from './locales/es';
 import { fr } from './locales/fr';
+import { translateMany } from './translate';
 
 export const locales = ['en', 'es', 'fr'] as const;
 export type Locale = (typeof locales)[number];
@@ -27,22 +28,34 @@ export function dictionary(locale: Locale): Dictionary {
   return dictionaries[locale] ?? dictionaries[defaultLocale];
 }
 
-/**
- * A saved translation wins. If the English copy was edited but no translation
- * was supplied, show that current edit instead of obsolete shipped copy.
- * Unedited copy keeps its shipped Spanish or French translation.
- */
-export function localizeSettings(
+/** Manual copy wins, then shipped copy for unchanged defaults, then DeepL. */
+export async function localizeSettings(
   settings: StudioSettings,
   locale: Locale,
-): StudioSettings {
+): Promise<StudioSettings> {
   if (locale === 'en') return settings;
   const localized = { ...settings };
+  // Old seed values are placeholders, not publishable addresses or hours.
+  if (settings.city === 'Studio address to be confirmed') localized.city = '';
+  if (settings.hours === 'Monday to Friday, 9am to 6pm') localized.hours = '';
   const shipped = dictionary(locale).settings;
+  const autoKeys: (keyof StudioSettings)[] = [];
   for (const key of translatableSettings) {
     const translated = settings.translations[locale]?.[key]?.trim();
-    localized[key] = translated ||
-      (settings[key] === defaultSettings[key] ? shipped[key] : settings[key]);
+    if (translated) localized[key] = translated;
+    else if (settings[key] === defaultSettings[key]) localized[key] = shipped[key];
+    else autoKeys.push(key);
+  }
+  autoKeys.push(
+    'homeHeroAlt', 'homeHeroCaption', 'homeStudioAlt',
+    'homeMaterialsAlt', 'homeMaterialsCaption', 'serviceArchitectureAlt',
+    'serviceInteriorsAlt', 'serviceDeliveryAlt',
+  );
+  if (localized.city) autoKeys.push('city');
+  if (localized.hours) autoKeys.push('hours');
+  const translated = await translateMany(locale, autoKeys.map((key) => ({ text: settings[key] as string })));
+  for (const [i, key] of autoKeys.entries()) {
+    (localized as unknown as Record<string, unknown>)[key] = translated[i];
   }
   return localized;
 }
@@ -57,4 +70,27 @@ export function optionLabel(
 ): string {
   const labels = dictionary(locale).options[group] as Record<string, string>;
   return labels[value] ?? value;
+}
+
+const whatsappCopy: Record<Locale, { project: string; found: string; reference: (ref: string) => string }> = {
+  en: {
+    project: 'Hello Wynter, I would like to discuss a project.',
+    found: 'Hello Wynter, I found your site and would like to talk about a project.',
+    reference: (ref) => `Hello Wynter, my brief reference is ${ref}.`,
+  },
+  es: {
+    project: 'Hola Wynter, me gustaría conversar sobre un proyecto.',
+    found: 'Hola Wynter, encontré tu sitio y me gustaría conversar sobre un proyecto.',
+    reference: (ref) => `Hola Wynter, mi referencia de proyecto es ${ref}.`,
+  },
+  fr: {
+    project: 'Bonjour Wynter, j’aimerais discuter d’un projet.',
+    found: 'Bonjour Wynter, j’ai découvert votre site et j’aimerais discuter d’un projet.',
+    reference: (ref) => `Bonjour Wynter, ma référence de projet est ${ref}.`,
+  },
+};
+
+export function whatsappText(locale: Locale, kind: 'project' | 'found' | 'reference', ref = ''): string {
+  const copy = whatsappCopy[locale];
+  return kind === 'reference' ? copy.reference(ref) : copy[kind];
 }

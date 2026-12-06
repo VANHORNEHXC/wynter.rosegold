@@ -6,7 +6,7 @@ import { services } from '../lib/services';
 
 const locale = Astro.locals.locale;
 const t = dictionary(locale);
-const settings = localizeSettings(await getSettings(), locale);
+const settings = await localizeSettings(await getSettings(), locale);
 const serviceText = [
   { title: settings.serviceArchitectureTitle, body: settings.serviceArchitectureBody },
   { title: settings.serviceInteriorsTitle, body: settings.serviceInteriorsBody },

@@ -2,17 +2,17 @@
 export const prerender = false;
 
 import Site from '../../layouts/Site.astro';
-import { getProjectRedirect, getProjects } from '../../lib/projects';
+import { getProjectRedirect, getProjects, localizeProjectBody, localizeProjects } from '../../lib/projects';
 import { getSettings } from '../../lib/settings';
 import { dictionary, localizeSettings } from '../../lib/i18n';
 import { marked } from 'marked';
 
 const locale = Astro.locals.locale;
 const t = dictionary(locale);
-const siteSettings = localizeSettings(await getSettings(), locale);
-const projects = await getProjects();
+const siteSettings = await localizeSettings(await getSettings(), locale);
+const projects = await localizeProjects(await getProjects(), locale);
 const projectIndex = projects.findIndex((item) => item.slug === Astro.params.slug);
-const project = projects[projectIndex];
+let project = projects[projectIndex];
 if (!project) {
   const redirect = await getProjectRedirect(Astro.params.slug ?? '');
   if (redirect) return Astro.redirect(`/projects/${redirect}`, 301);
@@ -24,10 +24,11 @@ if (!project) {
   });
 }
 const next = projects.length > 1 ? projects[(projectIndex + 1) % projects.length] : null;
+project = await localizeProjectBody(project, locale);
 const { title, location, year, discipline, summary, cover, coverAlt, gallery } =
   project;
 
-const body = marked.parse(project.body, { async: false }) as string;
+const body = project.translatedBodyHtml ?? marked.parse(project.body, { async: false }) as string;
 ---
 
 <Site title={title} description={summary} settings={siteSettings}>

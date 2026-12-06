@@ -1,12 +1,12 @@
 ---
 import Site from '../layouts/Site.astro';
 import { getSettings } from '../lib/settings';
-import { dictionary, localizeSettings } from '../lib/i18n';
+import { dictionary, localizeSettings, whatsappText } from '../lib/i18n';
 import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
 
 const locale = Astro.locals.locale;
 const t = dictionary(locale);
-const settings = localizeSettings(await getSettings(), locale);
+const settings = await localizeSettings(await getSettings(), locale);
 const showPhone = Boolean(settings.phone) && settings.phone !== '+60 12 345 6789';
 const showCity = Boolean(settings.city) && settings.city !== 'Studio address to be confirmed';
 const showHours = Boolean(settings.hours) && settings.hours !== 'Monday to Friday, 9am to 6pm';
@@ -46,7 +46,7 @@ const showHours = Boolean(settings.hours) && settings.hours !== 'Monday to Frida
         {
           whatsappEnabled ? (
             <a
-              href={whatsappLink('Hello Wynter, I would like to discuss a project.')}
+              href={whatsappLink(whatsappText(locale, 'project'))}
               target="_blank"
               rel="noopener"
               class="action mt-7"

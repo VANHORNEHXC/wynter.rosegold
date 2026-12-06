@@ -7,6 +7,7 @@ import {
   INTAKE_NOTIFY_TO,
   INTAKE_NOTIFY_FROM,
   BLOB_READ_WRITE_TOKEN,
+  DEEPL_AUTH_KEY,
 } from 'astro:env/server';
 import { SESSION_COOKIE, readSession } from '../../lib/auth';
 import {
@@ -109,6 +110,7 @@ const services = [
 ] as const;
 const integrations = [
   { label: 'Photo and video uploads', ready: Boolean(BLOB_READ_WRITE_TOKEN) },
+  { label: 'Automatic translation', ready: Boolean(DEEPL_AUTH_KEY) },
   { label: 'Email notifications', ready: Boolean(RESEND_API_KEY && INTAKE_NOTIFY_TO && INTAKE_NOTIFY_FROM) },
   { label: 'WhatsApp', ready: whatsappEnabled },
 ];
@@ -275,13 +277,14 @@ const integrations = [
       <section id="translations" class="scroll-mt-24 border-t border-ink/15 pt-7" aria-labelledby="translations-heading">
         <div class="mb-7">
           <h2 id="translations-heading" class="display-md">Languages</h2>
-          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ash">Your English edits appear in every language until you write a Spanish or French version. Existing built-in translations remain for text you have not changed.</p>
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ash">New English text is translated automatically into Spanish and French when automatic translation is connected. Use these fields only if you want to change the wording yourself.</p>
+          {!DEEPL_AUTH_KEY && <p class="mt-3 max-w-2xl rounded-sm border border-clay/30 bg-clay/10 px-4 py-3 text-sm text-ink" role="status">Automatic translation is waiting for a DeepL API key. Add DEEPL_AUTH_KEY to the server environment to translate new website and project text.</p>}
         </div>
         <div class="space-y-4">
           {translationLocales.map((locale) => (
             <details class="rounded-sm border border-ink/15 bg-paper p-5 sm:p-6">
               <summary class="cursor-pointer text-lg font-medium text-ink">{locale === 'es' ? 'Español' : 'Français'}</summary>
-              <p class="mt-4 text-sm leading-relaxed text-ash">Leave a field blank to use the latest English text. Text you have not edited keeps its built-in translation.</p>
+              <p class="mt-4 text-sm leading-relaxed text-ash">Leave a field blank for automatic translation. Text you have not edited keeps its built-in translation.</p>
               <div class="mt-6 grid gap-6 border-t border-ink/10 pt-6 sm:grid-cols-2">
                 {translatableSettings.map((key) => (
                   <AdminTextField

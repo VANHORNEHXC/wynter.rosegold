@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getSettings } from '../lib/settings';
-import { dictionary, localizeSettings, optionLabel } from '../lib/i18n';
+import { dictionary, localizeSettings, optionLabel, whatsappText } from '../lib/i18n';
 import { whatsappEnabled, whatsappNumber, whatsappLink } from '../lib/whatsapp';
 import { budgetBands, projectTypes, timelines } from '../lib/validation';
 import '../styles/brief.css';
@@ -9,12 +9,13 @@ import '../styles/brief.css';
 const locale = Astro.locals.locale;
 const t = dictionary(locale);
 const s = t.brief.steps;
-const settings = localizeSettings(await getSettings(), locale);
+const settings = await localizeSettings(await getSettings(), locale);
 const sentRef = Astro.url.searchParams.get('ref');
 const briefCopy = {
   ...t.brief.script,
   fileList: t.brief.fileList,
   submitLabel: t.brief.submit,
+  waReference: whatsappText(locale, 'reference', '{ref}'),
 };
 ---
 
@@ -38,7 +39,7 @@ const briefCopy = {
         <h1 tabindex="-1">{t.brief.successHeading}</h1>
         <p>{t.brief.successRef} <strong data-ref>{sentRef ?? ''}</strong>. {t.brief.successKeep}</p>
         <div class="brief-success__actions">
-          {whatsappEnabled && <a data-wa href={whatsappLink(`Hello Wynter, my brief reference is ${sentRef ?? ''}.`)} target="_blank" rel="noopener" class="brief-button">{t.brief.continueWhatsapp}</a>}
+          {whatsappEnabled && <a data-wa href={whatsappLink(whatsappText(locale, 'reference', sentRef ?? ''))} target="_blank" rel="noopener" class="brief-button">{t.brief.continueWhatsapp}</a>}
           <a href="/projects" class="brief-button brief-button--quiet">{t.brief.seeWork}</a>
         </div>
       </div>
@@ -284,7 +285,7 @@ const briefCopy = {
     if (refEl) refEl.textContent = ref;
     const wa = successEl.querySelector<HTMLAnchorElement>('[data-wa]');
     const number = form.dataset.wa ?? '';
-    if (wa && number) wa.href = `https://wa.me/${number}?text=${encodeURIComponent(`Hello Wynter, my brief reference is ${ref}.`)}`;
+    if (wa && number) wa.href = `https://wa.me/${number}?text=${encodeURIComponent(phrase('waReference').replace('{ref}', ref))}`;
     window.history.replaceState({}, '', `/submit?ref=${encodeURIComponent(ref)}`);
     successEl.querySelector<HTMLElement>('h1')?.focus();
   }
@@ -332,7 +333,12 @@ const briefCopy = {
             .replace('{total}', String(files.length))
             .replace('{name}', file.name),
         );
-        const blob = await upload(file.name, file, { access: 'public', handleUploadUrl: '/api/upload' });
+        let blob;
+        try {
+          blob = await upload(file.name, file, { access: 'public', handleUploadUrl: '/api/upload' });
+        } catch {
+          throw new Error(phrase('failure'));
+        }
         uploaded.push({ url: blob.url, pathname: blob.pathname, filename: file.name, mime: file.type || 'application/octet-stream', bytes: file.size });
       }
       setStatus(phrase('sending'));
