@@ -35,8 +35,8 @@ if (Astro.request.method === 'POST') {
 }
 
 const field =
-  'w-full border-0 border-b border-ink/20 bg-transparent px-0 py-3 text-[0.9375rem] text-ink outline-none transition-colors focus:border-ink';
-const labelClass = 'label block text-ash';
+  'min-h-12 w-full border-0 border-b border-ink/20 bg-transparent px-0 py-3 text-base text-ink outline-none transition-colors focus:border-ink';
+const labelClass = 'block text-base font-medium text-ink';
 ---
 
 <Base title="Studio admin">
@@ -54,14 +54,14 @@ const labelClass = 'label block text-ash';
           appear on the public site.
         </p>
       </div>
-      <p class="text-[0.8125rem] uppercase tracking-[0.1em] text-bone/70">
-        Private &middot; authorised access only
+      <p class="text-sm text-bone/70">
+        Private studio area
       </p>
     </aside>
 
     <main class="flex items-center justify-center px-5 py-16 sm:px-10">
       <div class="w-full max-w-sm">
-        <p class="label text-ash">Sign in</p>
+        <p class="text-sm text-ash">Sign in</p>
         <h2 class="mt-4 display-md">Studio access</h2>
 
         {
@@ -111,16 +111,15 @@ const labelClass = 'label block text-ash';
 
           <button
             type="submit"
-            class="w-full bg-ink px-6 py-3.5 text-[0.8125rem] uppercase tracking-[0.1em] text-bone transition-colors hover:bg-clay disabled:opacity-50"
+            class="min-h-12 w-full bg-ink px-6 py-3.5 text-base text-bone transition-colors hover:bg-clay disabled:opacity-50"
             disabled={!adminConfigured}
           >
             Sign in
           </button>
         </form>
 
-        <p class="mt-8 text-xs text-ash">
-          Credentials live in <code>.env</code> as <code>ADMIN_EMAIL</code> and
-          <code>ADMIN_PASSWORD</code>. Sessions last twelve hours.
+        <p class="mt-8 text-sm text-ash">
+          Use your studio email and password. If you cannot sign in, ask the person who manages the website.
         </p>
         <a
           href="/"

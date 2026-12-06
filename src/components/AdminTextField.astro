@@ -1,0 +1,24 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  value: string;
+  type?: 'text' | 'email' | 'tel' | 'url';
+  rows?: number;
+  hint?: string;
+  maxlength?: number;
+}
+
+const { name, label, value, type = 'text', rows, hint, maxlength = 400 } = Astro.props;
+const inputClass = 'mt-2 min-h-12 w-full rounded-sm border border-ink/20 bg-paper px-4 py-3 text-base leading-relaxed text-ink outline-none transition-colors focus:border-clay focus-visible:outline-2';
+---
+
+<div>
+  <label for={name} class="block text-base font-medium text-ink">{label}</label>
+  {hint && <p id={`${name}-hint`} class="mt-1 text-sm leading-relaxed text-ash">{hint}</p>}
+  {rows ? (
+    <textarea id={name} name={name} rows={rows} maxlength={maxlength} aria-describedby={hint ? `${name}-hint` : undefined} class={inputClass}>{value}</textarea>
+  ) : (
+    <input id={name} name={name} type={type} value={value} maxlength={maxlength} aria-describedby={hint ? `${name}-hint` : undefined} class={inputClass} />
+  )}
+</div>

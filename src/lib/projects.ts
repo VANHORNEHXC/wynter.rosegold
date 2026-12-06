@@ -1,6 +1,7 @@
 import { getCollection } from 'astro:content';
+import { eq, like } from 'drizzle-orm';
 import { getDb } from './db';
-import { siteProjects } from './schema';
+import { siteProjects, siteSettings } from './schema';
 import { isSampleImage, normalizeGallery, type ProjectMedia } from './media';
 
 export type SiteProject = {
@@ -18,6 +19,33 @@ export type SiteProject = {
   position: number;
   published: boolean;
 };
+
+const redirectPrefix = 'project_redirect:';
+
+export function projectRedirectKey(slug: string): string {
+  return `${redirectPrefix}${slug}`;
+}
+
+/** Follow previous project addresses to the current one after a title change. */
+export async function getProjectRedirect(slug: string): Promise<string | null> {
+  const db = getDb();
+  if (!db) return null;
+  try {
+    const seen = new Set([slug]);
+    let current = slug;
+    for (let i = 0; i < 12; i++) {
+      const [row] = await db.select({ value: siteSettings.value }).from(siteSettings)
+        .where(eq(siteSettings.key, projectRedirectKey(current))).limit(1);
+      if (!row?.value || seen.has(row.value)) return current === slug ? null : current;
+      current = row.value;
+      seen.add(current);
+    }
+    return current;
+  } catch (error) {
+    console.error('[projects] could not read project redirect', error);
+    return null;
+  }
+}
 
 const fromRow = (row: typeof siteProjects.$inferSelect): SiteProject => ({
   slug: row.slug,
@@ -64,15 +92,18 @@ export async function getProjects({
 
   if (db) {
     try {
-      const rows = await db
-        .select()
-        .from(siteProjects)
-        .orderBy(siteProjects.position, siteProjects.year);
+      const [rows, redirects] = await Promise.all([
+        db.select().from(siteProjects).orderBy(siteProjects.position, siteProjects.year),
+        db.select({ key: siteSettings.key }).from(siteSettings)
+          .where(like(siteSettings.key, `${redirectPrefix}%`)),
+      ]);
 
       const overrides = new Map(rows.map((row) => [row.slug, fromRow(row)]));
       const starterSlugs = new Set(starters.map((project) => project.slug));
+      const movedStarters = new Set(redirects.map((row) => row.key.slice(redirectPrefix.length)));
       return [
-        ...starters.map((project) => overrides.get(project.slug) ?? project),
+        ...starters.filter((project) => !movedStarters.has(project.slug))
+          .map((project) => overrides.get(project.slug) ?? project),
         ...rows.filter((row) => !starterSlugs.has(row.slug)).map(fromRow),
       ]
         .filter((project) => includeDrafts || project.published)

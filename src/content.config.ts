@@ -13,7 +13,7 @@ const projects = defineCollection({
     title: z.string(),
     location: z.string(),
     year: z.number().int(),
-    discipline: z.enum(['Residential', 'Interior', 'Hospitality', 'Adaptive reuse']),
+    discipline: z.string().min(1),
     summary: z.string(),
     // Photography. Optional so a project can be published before its shoot.
     cover: z.string().optional(),

@@ -2,13 +2,17 @@
 export const prerender = false;
 
 import Site from '../../layouts/Site.astro';
-import { getProjects } from '../../lib/projects';
+import { getProjectRedirect, getProjects } from '../../lib/projects';
 import { marked } from 'marked';
 
 const projects = await getProjects();
 const projectIndex = projects.findIndex((item) => item.slug === Astro.params.slug);
 const project = projects[projectIndex];
-if (!project) return new Response('Project not found.', { status: 404 });
+if (!project) {
+  const redirect = await getProjectRedirect(Astro.params.slug ?? '');
+  if (redirect) return Astro.redirect(`/projects/${redirect}`, 301);
+  return new Response('Project not found.', { status: 404 });
+}
 const next = projects.length > 1 ? projects[(projectIndex + 1) % projects.length] : null;
 const { title, location, year, discipline, summary, cover, coverAlt, gallery } =
   project;

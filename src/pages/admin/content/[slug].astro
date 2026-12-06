@@ -4,11 +4,11 @@ export const prerender = false;
 import Admin from '../../../layouts/Admin.astro';
 import { eq } from 'drizzle-orm';
 import { getDb } from '../../../lib/db';
-import { siteProjects } from '../../../lib/schema';
+import { siteProjects, siteSettings } from '../../../lib/schema';
 import { SESSION_COOKIE, readSession } from '../../../lib/auth';
 import { slugify } from '../../../lib/admin';
 import AdminMediaField from '../../../components/AdminMediaField.astro';
-import { getStarterProjects } from '../../../lib/projects';
+import { getProjects, getStarterProjects, projectRedirectKey } from '../../../lib/projects';
 import { normalizeGallery, parseGallery } from '../../../lib/media';
 
 if (!readSession(Astro.cookies.get(SESSION_COOKIE)?.value)) {
@@ -22,10 +22,13 @@ const slugParam = Astro.params.slug ?? 'new';
 const isNew = slugParam === 'new';
 
 const starter = isNew ? null : (await getStarterProjects()).find((project) => project.slug === slugParam) ?? null;
+let submittedForm: FormData | null = null;
+let saveError = '';
 
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const intent = String(form.get('intent') ?? 'save');
+  if (intent !== 'delete') submittedForm = form;
 
   try {
     if (intent === 'delete') {
@@ -39,14 +42,24 @@ if (Astro.request.method === 'POST') {
     }
 
     const title = String(form.get('title') ?? '').trim();
-    const slug = starter ? slugParam : slugify(String(form.get('slug') ?? '').trim() || title);
+    const slug = slugify(title);
     const year = Number(form.get('year') ?? '');
     const position = Number(form.get('position') ?? '0');
 
-    if (!title || !slug) {
-      return Astro.redirect(
-        `/admin/content/${slugParam}?error=${encodeURIComponent('A title is required.')}`,
-      );
+    if (!title || !slug) throw new Error('Use letters or numbers in the project name.');
+
+    if (slug === 'new') throw new Error('Choose a more specific project name.');
+    if (slug !== slugParam) {
+      const [starterCollision, rowCollision, redirectCollision] = await Promise.all([
+        getStarterProjects().then((projects) => projects.some((project) => project.slug === slug)),
+        db.select({ id: siteProjects.id }).from(siteProjects)
+          .where(eq(siteProjects.slug, slug)).limit(1),
+        db.select({ key: siteSettings.key }).from(siteSettings)
+          .where(eq(siteSettings.key, projectRedirectKey(slug))).limit(1),
+      ]);
+      if (starterCollision || rowCollision.length || redirectCollision.length) {
+        throw new Error('A project already uses this address. Choose a different name.');
+      }
     }
 
     const values = {
@@ -54,7 +67,7 @@ if (Astro.request.method === 'POST') {
       title,
       location: String(form.get('location') ?? '').trim(),
       year: Number.isFinite(year) ? year : new Date().getFullYear(),
-      discipline: String(form.get('discipline') ?? 'Residential'),
+      discipline: String(form.get('discipline') ?? '').trim().slice(0, 80) || 'Residential',
       summary: String(form.get('summary') ?? '').trim(),
       body: String(form.get('body') ?? '').trim(),
       cover: String(form.get('cover') ?? '').trim() || null,
@@ -68,7 +81,15 @@ if (Astro.request.method === 'POST') {
 
     const [existingRow] = isNew ? [] : await db.select({ id: siteProjects.id }).from(siteProjects)
       .where(eq(siteProjects.slug, slugParam)).limit(1);
-    if (isNew || !existingRow) {
+    if (!isNew && slug !== slugParam) {
+      const saveProject = starter
+        ? db.insert(siteProjects).values(values)
+        : db.update(siteProjects).set(values).where(eq(siteProjects.slug, slugParam));
+      const saveRedirect = db.insert(siteSettings)
+        .values({ key: projectRedirectKey(slugParam), value: slug })
+        .onConflictDoUpdate({ target: siteSettings.key, set: { value: slug, updatedAt: new Date() } });
+      await db.batch([saveProject, saveRedirect]);
+    } else if (isNew || !existingRow) {
       await db.insert(siteProjects).values(values);
     } else {
       await db
@@ -77,17 +98,14 @@ if (Astro.request.method === 'POST') {
         .where(eq(siteProjects.slug, slugParam));
     }
 
-    return Astro.redirect('/admin/content?saved=1');
+    return Astro.redirect(`/admin/content/${slug}?saved=1`);
   } catch (error) {
     console.error('[admin] project save failed', error);
     const message = error instanceof SyntaxError ? 'Gallery data is invalid.'
       : error instanceof Error && (error.message.startsWith('Gallery') || error.message.startsWith('Every gallery'))
-        ? error.message : 'Could not save. That slug may already be in use.';
-    return Astro.redirect(
-      `/admin/content/${slugParam}?error=${encodeURIComponent(
-        message,
-      )}`,
-    );
+        ? error.message : error instanceof Error && (error.message.startsWith('A project') || error.message.startsWith('Choose a') || error.message.startsWith('Use letters'))
+          ? error.message : 'Could not save this project. Please try again.';
+    saveError = message;
   }
 }
 
@@ -103,7 +121,7 @@ const existing = existingRow ?? starter;
 if (!isNew && !existing) return Astro.redirect('/admin/content?missing=1');
 const isStarter = Boolean(starter);
 
-const error = Astro.url.searchParams.get('error');
+const error = saveError || Astro.url.searchParams.get('error');
 
 const values = {
   title: existing?.title ?? '',
@@ -120,18 +138,34 @@ const values = {
   published: existing?.published ?? false,
   position: existing?.position ?? 0,
 };
+if (submittedForm) {
+  values.title = String(submittedForm.get('title') ?? '').trim();
+  values.slug = slugify(values.title) || values.slug;
+  values.location = String(submittedForm.get('location') ?? '').trim();
+  values.year = Number(submittedForm.get('year') ?? values.year);
+  values.discipline = String(submittedForm.get('discipline') ?? '').trim();
+  values.summary = String(submittedForm.get('summary') ?? '').trim();
+  values.body = String(submittedForm.get('body') ?? '').trim();
+  values.cover = String(submittedForm.get('cover') ?? '').trim();
+  values.coverAlt = String(submittedForm.get('coverAlt') ?? '').trim();
+  values.featured = submittedForm.get('featured') === 'on';
+  values.published = submittedForm.get('published') === 'on';
+  values.position = Number(submittedForm.get('position') ?? values.position);
+  try { values.gallery = parseGallery(String(submittedForm.get('gallery') ?? '[]')); } catch { /* Keep the last valid gallery. */ }
+}
 
-const disciplines = ['Residential', 'Interior', 'Hospitality', 'Adaptive reuse'];
+const disciplines = [...new Set((await getProjects({ includeDrafts: true })).map((project) => project.discipline).concat(values.discipline))];
 
 const field =
-  'w-full border border-ink/15 bg-paper px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-ink';
-const labelClass = 'label block text-ash';
+  'min-h-12 w-full rounded-sm border border-ink/20 bg-paper px-4 py-3 text-base text-ink outline-none transition-colors focus:border-clay';
+const labelClass = 'block text-base font-medium text-ink';
+const saved = Astro.url.searchParams.get('saved');
 ---
 
 <Admin
   title={isNew ? 'New project' : values.title}
   heading={isNew ? 'New project' : values.title}
-  description={isNew ? 'Add an entry to the public portfolio.' : `Editing /${values.slug}`}
+  description={isNew ? 'Add a project to your portfolio. You can save it as a draft.' : 'Change the words, photos and category, then save to update the public page.'}
 >
   <a
     slot="actions"
@@ -148,12 +182,13 @@ const labelClass = 'label block text-ash';
       </p>
     )
   }
+  {saved && <p class="mb-6 border border-moss/30 bg-moss/10 px-4 py-3 text-sm text-moss" role="status">Project saved. Published projects update immediately.</p>}
 
   <form method="post" class="grid gap-10 lg:grid-cols-12">
     <div class="space-y-8 lg:col-span-8">
       <div class="grid gap-5 sm:grid-cols-2">
         <div class="space-y-2 sm:col-span-2">
-          <label class={labelClass} for="title">Title *</label>
+          <label class={labelClass} for="title">Project name *</label>
           <input
             id="title"
             name="title"
@@ -164,18 +199,12 @@ const labelClass = 'label block text-ash';
           />
         </div>
 
-        <div class="space-y-2">
-          <label class={labelClass} for="slug">Slug</label>
-          <input
-            id="slug"
-            name="slug"
-            maxlength="80"
-            value={values.slug}
-            readonly={isStarter}
-            placeholder="terraced-house"
-            class={field}
-          />
-          <p class="text-xs text-ash">{isStarter ? 'The starter project keeps its original URL.' : 'Leave blank to derive it from the title.'}</p>
+        <div class="space-y-2 sm:col-span-2">
+          <p class="label text-ash">Page address</p>
+          <p class="break-all rounded-sm border border-ink/10 bg-paper px-3 py-3 text-sm text-ink" aria-live="polite">
+            /projects/<span id="slug-preview">{values.slug || 'project-name'}</span>
+          </p>
+          <p class="text-sm text-ash">This updates when you change the project name. Previous links will point to the new address.</p>
         </div>
 
         <div class="space-y-2">
@@ -203,16 +232,10 @@ const labelClass = 'label block text-ash';
         </div>
 
         <div class="space-y-2">
-          <label class={labelClass} for="discipline">Discipline</label>
-          <select id="discipline" name="discipline" class={field}>
-            {
-              disciplines.map((option) => (
-                <option value={option} selected={option === values.discipline}>
-                  {option}
-                </option>
-              ))
-            }
-          </select>
+          <label class={labelClass} for="discipline">Category</label>
+          <input id="discipline" name="discipline" list="project-categories" value={values.discipline} maxlength="80" class={field} />
+          <datalist id="project-categories">{disciplines.map((option) => <option value={option} />)}</datalist>
+          <p class="text-sm text-ash">Choose a suggestion or type your own.</p>
         </div>
 
         <div class="space-y-2 sm:col-span-2">
@@ -226,14 +249,14 @@ const labelClass = 'label block text-ash';
         </div>
 
         <div class="space-y-2 sm:col-span-2">
-          <label class={labelClass} for="body">Body (Markdown)</label>
+          <label class={labelClass} for="body">Project story</label>
           <textarea
             id="body"
             name="body"
             rows="14"
-            class={`${field} font-mono text-[0.8125rem] leading-relaxed`}
+            class={`${field} leading-relaxed`}
           >{values.body}</textarea>
-          <p class="text-xs text-ash">
+          <p class="text-sm text-ash">
             Blank line between paragraphs. The first paragraph is set larger.
           </p>
         </div>
@@ -281,12 +304,12 @@ const labelClass = 'label block text-ash';
         <div class="space-y-3 border-t border-ink/12 pt-5">
           <button
             type="submit"
-            class="w-full bg-ink px-5 py-3 text-[0.8125rem] uppercase tracking-[0.1em] text-bone transition-colors hover:bg-clay"
+            class="min-h-12 w-full bg-ink px-5 py-3 text-base text-bone transition-colors hover:bg-clay"
           >
             Save project
           </button>
           {
-            !isNew && values.published && (
+            !isNew && values.published && !saveError && (
               <a
                 href={`/projects/${values.slug}`}
                 target="_blank"
@@ -333,14 +356,23 @@ const labelClass = 'label block text-ash';
   </form>
 </Admin>
 
+<script>
+  import { slugify } from '../../../lib/admin';
+  const title = document.querySelector<HTMLInputElement>('#title');
+  const preview = document.querySelector<HTMLElement>('#slug-preview');
+  title?.addEventListener('input', () => {
+    if (preview) preview.textContent = slugify(title.value) || 'project-name';
+  });
+</script>
+
 <template id="gallery-item-template">
   <div class="border border-ink/15 bg-paper p-4" data-gallery-item>
     <div class="mb-4 flex items-center justify-between gap-2">
       <span class="label text-ash" data-item-number></span>
       <div class="flex gap-2">
-        <button type="button" data-move-up aria-label="Move media up" class="border border-ink/20 px-2 py-1 text-sm">↑</button>
-        <button type="button" data-move-down aria-label="Move media down" class="border border-ink/20 px-2 py-1 text-sm">↓</button>
-        <button type="button" data-remove aria-label="Remove media" class="border border-clay/30 px-2 py-1 text-sm text-clay">Remove</button>
+        <button type="button" data-move-up aria-label="Move media up" class="min-h-11 min-w-11 border border-ink/20 px-2 py-2 text-base disabled:opacity-40">↑</button>
+        <button type="button" data-move-down aria-label="Move media down" class="min-h-11 min-w-11 border border-ink/20 px-2 py-2 text-base disabled:opacity-40">↓</button>
+        <button type="button" data-remove aria-label="Remove media" class="min-h-11 border border-clay/30 px-3 py-2 text-sm text-clay">Remove</button>
       </div>
     </div>
     <div class="space-y-3">
@@ -351,12 +383,12 @@ const labelClass = 'label block text-ash';
         <input data-media-src class="mt-1 w-full border border-ink/15 bg-bone px-3 py-2 text-sm" placeholder="/images/photo.jpg or https://…" />
       </label>
       <div class="flex flex-wrap items-center gap-2">
-        <input type="file" data-media-file class="max-w-full text-xs text-ash" />
-        <button type="button" data-upload class="border border-ink/30 px-3 py-2 text-xs hover:bg-ink hover:text-bone">Upload / replace</button>
+        <input type="file" data-media-file class="max-w-full text-sm text-ash" />
+        <button type="button" data-upload class="min-h-11 border border-ink/30 px-4 py-2 text-sm hover:bg-ink hover:text-bone">Upload selected file</button>
       </div>
-      <p class="text-xs text-ash" aria-live="polite" data-status></p>
+      <p class="text-sm text-ash" aria-live="polite" data-status></p>
       <div data-preview class="hidden overflow-hidden bg-sand"></div>
-      <label class="label block text-ash">Description for accessibility
+      <label class="label block text-ash">Describe this photo or video
         <input data-media-alt maxlength="300" class="mt-1 w-full border border-ink/15 bg-bone px-3 py-2 text-sm" />
       </label>
       <label class="label block text-ash">Caption (optional)
@@ -366,8 +398,8 @@ const labelClass = 'label block text-ash';
         <input data-media-poster class="mt-1 w-full border border-ink/15 bg-bone px-3 py-2 text-sm" />
       </label>
       <div data-video-option class="hidden flex-wrap items-center gap-2">
-        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-poster-file class="max-w-full text-xs text-ash" />
-        <button type="button" data-poster-upload class="border border-ink/30 px-3 py-2 text-xs hover:bg-ink hover:text-bone">Upload poster</button>
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-poster-file class="max-w-full text-sm text-ash" />
+        <button type="button" data-poster-upload class="min-h-11 border border-ink/30 px-4 py-2 text-sm hover:bg-ink hover:text-bone">Upload poster</button>
       </div>
       <label data-video-option class="label hidden items-center gap-2 text-ash">
         <input type="checkbox" data-media-autoplay /> Play muted while visible

@@ -9,25 +9,19 @@ import {
   BLOB_READ_WRITE_TOKEN,
 } from 'astro:env/server';
 import { SESSION_COOKIE, readSession } from '../../lib/auth';
-import {
-  editableSettings,
-  getSettings,
-  phoneHrefFor,
-  saveSettings,
-} from '../../lib/settings';
-import { whatsappEnabled, whatsappNumber } from '../../lib/whatsapp';
+import { editableSettings, getSettings, phoneHrefFor, saveSettings } from '../../lib/settings';
+import { whatsappEnabled } from '../../lib/whatsapp';
 import AdminMediaField from '../../components/AdminMediaField.astro';
+import AdminTextField from '../../components/AdminTextField.astro';
 
 const admin = readSession(Astro.cookies.get(SESSION_COOKIE)?.value);
 if (!admin) return Astro.redirect('/admin');
 
+let submittedInput: Record<string, string> | null = null;
 if (Astro.request.method === 'POST') {
   const form = await Astro.request.formData();
   const input: Record<string, string> = {};
-
-  for (const key of editableSettings) {
-    input[key] = String(form.get(key) ?? '');
-  }
+  for (const key of editableSettings) input[key] = String(form.get(key) ?? '');
   input.phoneHref = phoneHrefFor(input.phone ?? '');
 
   try {
@@ -35,214 +29,214 @@ if (Astro.request.method === 'POST') {
     return Astro.redirect('/admin/settings?saved=1');
   } catch (error) {
     console.error('[admin] settings save failed', error);
-    return Astro.redirect('/admin/settings?error=1');
+    submittedInput = input;
   }
 }
 
-const settings = await getSettings();
-
+const settings = { ...await getSettings(), ...submittedInput };
 const saved = Astro.url.searchParams.get('saved');
-const error = Astro.url.searchParams.get('error');
-
-const blobConfigured = Boolean(BLOB_READ_WRITE_TOKEN);
-const resendConfigured = Boolean(
-  RESEND_API_KEY && INTAKE_NOTIFY_TO && INTAKE_NOTIFY_FROM,
-);
-
-const integrations = [
-  {
-    label: 'WhatsApp',
-    on: whatsappEnabled,
-    detail: whatsappEnabled ? `+${whatsappNumber}` : 'PUBLIC_WHATSAPP_NUMBER not set',
-  },
-  {
-    label: 'Email notifications',
-    on: resendConfigured,
-    detail: resendConfigured ? INTAKE_NOTIFY_TO : 'Resend keys not set',
-  },
-  {
-    label: 'File uploads',
-    on: blobConfigured,
-    detail: blobConfigured ? 'Token present; Public store required for site media' : 'BLOB_READ_WRITE_TOKEN not set',
-  },
+const error = submittedInput !== null;
+const sections = [
+  { id: 'home', label: 'Home page', detail: 'Opening image and introduction' },
+  { id: 'studio', label: 'Studio story', detail: 'About the practice and materials' },
+  { id: 'services', label: 'Services', detail: 'Three service blocks' },
+  { id: 'contact', label: 'Contact', detail: 'How clients reach you' },
+  { id: 'identity', label: 'Site identity', detail: 'Name and search description' },
 ];
-
-const fields = [
-  { key: 'name', label: 'Studio name', type: 'text' },
-  { key: 'tagline', label: 'Tagline', type: 'text' },
-  { key: 'description', label: 'Meta description', type: 'textarea' },
-  { key: 'email', label: 'Email', type: 'email' },
-  { key: 'phone', label: 'Phone', type: 'tel' },
-  { key: 'city', label: 'Studio address', type: 'text' },
-  { key: 'hours', label: 'Hours', type: 'text' },
-  { key: 'instagram', label: 'Instagram URL', type: 'url' },
-  { key: 'instagramHandle', label: 'Instagram handle', type: 'text' },
-  { key: 'homeHeadline', label: 'Homepage headline', type: 'textarea' },
-  { key: 'homeIntro', label: 'Homepage introduction', type: 'textarea' },
-  { key: 'homeStudioHeadline', label: 'Studio headline', type: 'text' },
-  { key: 'homeStudioBody', label: 'Studio introduction', type: 'textarea' },
-  { key: 'serviceArchitectureTitle', label: 'Architecture service title', type: 'text' },
-  { key: 'serviceArchitectureBody', label: 'Architecture service description', type: 'textarea' },
-  { key: 'serviceInteriorsTitle', label: 'Interiors service title', type: 'text' },
-  { key: 'serviceInteriorsBody', label: 'Interiors service description', type: 'textarea' },
-  { key: 'serviceDeliveryTitle', label: 'Delivery service title', type: 'text' },
-  { key: 'serviceDeliveryBody', label: 'Delivery service description', type: 'textarea' },
-  { key: 'homeHeroCaption', label: 'Hero caption', type: 'text' },
-  { key: 'homeMaterialsCaption', label: 'Materials caption', type: 'text' },
+const services = [
+  {
+    heading: 'Architecture',
+    title: 'serviceArchitectureTitle',
+    body: 'serviceArchitectureBody',
+    image: 'serviceArchitectureImage',
+    alt: 'serviceArchitectureAlt',
+  },
+  {
+    heading: 'Interiors',
+    title: 'serviceInteriorsTitle',
+    body: 'serviceInteriorsBody',
+    image: 'serviceInteriorsImage',
+    alt: 'serviceInteriorsAlt',
+  },
+  {
+    heading: 'Delivery',
+    title: 'serviceDeliveryTitle',
+    body: 'serviceDeliveryBody',
+    image: 'serviceDeliveryImage',
+    alt: 'serviceDeliveryAlt',
+  },
 ] as const;
-
-const mediaFields = [
-  { name: 'homeHeroImage', label: 'Homepage hero photo', kind: 'image' },
-  { name: 'homeHeroVideo', label: 'Homepage hero video (optional)', kind: 'video' },
-  { name: 'homeStudioImage', label: 'Studio photo', kind: 'image' },
-  { name: 'homeMaterialsImage', label: 'Materials photo', kind: 'image' },
-  { name: 'serviceArchitectureImage', label: 'Architecture service photo', kind: 'image' },
-  { name: 'serviceInteriorsImage', label: 'Interiors service photo', kind: 'image' },
-  { name: 'serviceDeliveryImage', label: 'Delivery service photo', kind: 'image' },
-] as const;
-
-const altFields = [
-  { name: 'homeHeroAlt', label: 'Hero photo description' },
-  { name: 'homeStudioAlt', label: 'Studio photo description' },
-  { name: 'homeMaterialsAlt', label: 'Materials photo description' },
-  { name: 'serviceArchitectureAlt', label: 'Architecture photo description' },
-  { name: 'serviceInteriorsAlt', label: 'Interiors photo description' },
-  { name: 'serviceDeliveryAlt', label: 'Delivery photo description' },
-] as const;
-
-const field =
-  'w-full border border-ink/15 bg-paper px-3 py-2.5 text-sm text-ink outline-none transition-colors focus:border-ink';
-const labelClass = 'label block text-ash';
+const integrations = [
+  { label: 'Photo and video uploads', ready: Boolean(BLOB_READ_WRITE_TOKEN) },
+  { label: 'Email notifications', ready: Boolean(RESEND_API_KEY && INTAKE_NOTIFY_TO && INTAKE_NOTIFY_FROM) },
+  { label: 'WhatsApp', ready: whatsappEnabled },
+];
 ---
 
 <Admin
-  title="Settings"
-  heading="Studio settings"
-  description="Edit site text and media. Saved changes appear on the public site immediately."
+  title="Edit website"
+  heading="Edit your website"
+  description="Choose a section, make your changes, then save. The public site updates right away."
 >
-  <a
-    slot="actions"
-    href="/"
-    target="_blank"
-    rel="noopener"
-    class="label text-ash transition-colors hover:text-ink"
-  >
-    View site <span aria-hidden="true">&#8599;</span>
+  <a slot="actions" href="/" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-sm border border-ink/20 px-4 text-sm text-ink hover:border-ink">
+    View website <span class="ml-2" aria-hidden="true">↗</span>
   </a>
 
-  {
-    saved && (
-      <p class="mb-6 border border-moss/30 bg-moss/10 px-4 py-3 text-sm text-moss">
-        Settings saved. Changes are live now.
-      </p>
-    )
-  }
-  {
-    error && (
-      <p class="mb-6 border border-clay/40 bg-clay/10 px-4 py-3 text-sm text-clay">
-        Could not save. Check the database connection.
-      </p>
-    )
-  }
+  {saved && <p class="mb-6 rounded-sm border border-moss/30 bg-moss/10 px-5 py-4 text-base text-moss" role="status">Saved. Your website is up to date.</p>}
+  {error && <p class="mb-6 rounded-sm border border-clay/40 bg-clay/10 px-5 py-4 text-base text-clay" role="alert">We could not save your changes. Your edits are still here; please try again.</p>}
 
-  <div class="grid gap-10 lg:grid-cols-12">
-    <form method="post" class="lg:col-span-7">
-      <div class="grid gap-5 sm:grid-cols-2">
-        {
-          fields.map((item) => (
-            <div
-              class:list={[
-                'space-y-2',
-                item.type === 'textarea' ? 'sm:col-span-2' : '',
-              ]}
-            >
-              <label class={labelClass} for={item.key}>
-                {item.label}
-              </label>
-              {item.type === 'textarea' ? (
-                <textarea
-                  id={item.key}
-                  name={item.key}
-                  rows="2"
-                  maxlength="400"
-                  class={field}>{settings[item.key]}</textarea>
-              ) : (
-                <input
-                  id={item.key}
-                  name={item.key}
-                  type={item.type}
-                  maxlength="300"
-                  value={settings[item.key]}
-                  class={field}
-                />
-              )}
-            </div>
-          ))
-        }
+  <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
+    <nav aria-label="Website sections" class="min-w-0 lg:sticky lg:top-6 lg:self-start">
+      <p class="mb-3 text-sm font-medium text-ash">Sections</p>
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:block lg:space-y-1">
+        {sections.map((section) => (
+          <a href={`#${section.id}`} class="block min-h-12 rounded-sm border border-ink/10 bg-paper px-4 py-3 text-sm text-ink transition-colors hover:border-ink/30 hover:bg-sand/40 lg:border-transparent lg:bg-transparent">
+            <span class="block font-medium">{section.label}</span>
+            <span class="mt-0.5 hidden text-sm leading-relaxed text-ash lg:block">{section.detail}</span>
+          </a>
+        ))}
+      </div>
+      <p class="mt-5 hidden text-sm leading-relaxed text-ash lg:block">Changes appear on the site after you press Save.</p>
+    </nav>
+
+    <form id="site-settings-form" method="post" class="min-w-0 space-y-12" data-settings-form data-unsaved={error ? 'true' : undefined}>
+      <div class="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-ink/10 bg-paper/95 px-4 py-3 shadow-sm backdrop-blur-md sm:px-5">
+        <p class="text-sm text-ash" id="save-status" role="status" aria-live="polite">{error ? 'Unsaved changes' : 'All changes saved'}</p>
+        <button type="submit" class="min-h-11 rounded-sm bg-ink px-6 text-sm font-medium text-bone transition-colors hover:bg-clay disabled:opacity-50">Save changes</button>
       </div>
 
-      <div class="mt-10 border-t border-ink/12 pt-8">
-        <h2 class="display-md">Site photos and video</h2>
-        <p class="mt-2 max-w-xl text-sm leading-relaxed text-ash">
-          Upload your original files to a Public Vercel Blob store, then save settings to show them on the site. MP4 or WebM works for video; a photo remains the poster and reduced-motion fallback.
-        </p>
-        <div class="mt-7 grid gap-8 sm:grid-cols-2">
-          {mediaFields.map((item) => (
-            <AdminMediaField name={item.name} label={item.label} value={settings[item.name]} kind={item.kind} hint={item.kind === 'video' ? 'MP4 (H.264, fast start) is recommended for smooth playback. Maximum 1 GB.' : undefined} />
-          ))}
+      <section id="home" class="scroll-mt-24 border-t border-ink/15 pt-7" aria-labelledby="home-heading">
+        <div class="mb-7">
+          <h2 id="home-heading" class="display-md">Home page</h2>
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ash">The first words and image people see when they visit.</p>
         </div>
-        <div class="mt-8 grid gap-5 sm:grid-cols-2">
-          {altFields.map((item) => (
-            <div class="space-y-2">
-              <label class={labelClass} for={item.name}>{item.label}</label>
-              <input id={item.name} name={item.name} value={settings[item.name]} maxlength="300" class={field} />
+        <div class="grid gap-6">
+          <AdminTextField name="homeHeadline" label="Main headline" value={settings.homeHeadline} rows={2} hint="The large headline at the top of the home page." />
+          <AdminTextField name="homeIntro" label="Short introduction" value={settings.homeIntro} rows={3} />
+        </div>
+        <div class="mt-8 grid gap-6 border-t border-ink/10 pt-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <AdminMediaField name="homeHeroImage" label="Main photo" value={settings.homeHeroImage} hint="Choose your original image. It is used at full quality." />
+          <div class="space-y-6">
+            <AdminTextField name="homeHeroAlt" label="Describe this photo" value={settings.homeHeroAlt} hint="A short description for people who use screen readers." />
+            <AdminTextField name="homeHeroCaption" label="Photo caption" value={settings.homeHeroCaption} hint="Optional text shown over the photo." />
+            <AdminMediaField name="homeHeroVideo" label="Background video, optional" value={settings.homeHeroVideo} kind="video" hint="The photo above is still shown while the video loads." />
+          </div>
+        </div>
+      </section>
+
+      <section id="studio" class="scroll-mt-24 border-t border-ink/15 pt-7" aria-labelledby="studio-heading">
+        <div class="mb-7">
+          <h2 id="studio-heading" class="display-md">Studio story</h2>
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ash">Tell visitors how you work, then choose the images beside that story.</p>
+        </div>
+        <div class="grid gap-6 md:grid-cols-2">
+          <div class="space-y-6">
+            <AdminTextField name="homeStudioHeadline" label="Studio headline" value={settings.homeStudioHeadline} />
+            <AdminTextField name="homeStudioBody" label="Studio introduction" value={settings.homeStudioBody} rows={6} />
+            <AdminTextField name="homeStudioAlt" label="Describe the studio photo" value={settings.homeStudioAlt} />
+          </div>
+          <AdminMediaField name="homeStudioImage" label="Studio photo" value={settings.homeStudioImage} />
+        </div>
+        <div class="mt-8 grid gap-6 border-t border-ink/10 pt-7 md:grid-cols-2">
+          <AdminMediaField name="homeMaterialsImage" label="Materials photo" value={settings.homeMaterialsImage} />
+          <div class="space-y-6">
+            <AdminTextField name="homeMaterialsAlt" label="Describe the materials photo" value={settings.homeMaterialsAlt} />
+            <AdminTextField name="homeMaterialsCaption" label="Materials caption" value={settings.homeMaterialsCaption} />
+          </div>
+        </div>
+      </section>
+
+      <section id="services" class="scroll-mt-24 border-t border-ink/15 pt-7" aria-labelledby="services-heading">
+        <div class="mb-7">
+          <h2 id="services-heading" class="display-md">Services</h2>
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ash">Edit the title, description and photo for each service shown on the site.</p>
+        </div>
+        <div class="space-y-10">
+          {services.map((service, index) => (
+            <div class:list={['grid gap-6 md:grid-cols-2', index > 0 && 'border-t border-ink/10 pt-8']}>
+              <div class="space-y-6">
+                <h3 class="font-display text-2xl">{service.heading}</h3>
+                <AdminTextField name={service.title} label="Service title" value={settings[service.title]} />
+                <AdminTextField name={service.body} label="Description" value={settings[service.body]} rows={4} />
+                <AdminTextField name={service.alt} label="Describe the photo" value={settings[service.alt]} />
+              </div>
+              <AdminMediaField name={service.image} label="Service photo" value={settings[service.image]} />
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      <button
-        type="submit"
-        class="mt-8 bg-ink px-6 py-3 text-[0.8125rem] uppercase tracking-[0.1em] text-bone transition-colors hover:bg-clay"
-      >
-        Save settings
-      </button>
+      <section id="contact" class="scroll-mt-24 border-t border-ink/15 pt-7" aria-labelledby="contact-heading">
+        <div class="mb-7">
+          <h2 id="contact-heading" class="display-md">Contact</h2>
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ash">These details appear where visitors can contact the studio.</p>
+        </div>
+        <div class="grid gap-6 md:grid-cols-2">
+          <AdminTextField name="email" label="Email address" value={settings.email} type="email" />
+          <AdminTextField name="phone" label="Phone number" value={settings.phone} type="tel" />
+          <AdminTextField name="city" label="Studio location or address" value={settings.city} />
+          <AdminTextField name="hours" label="Opening hours" value={settings.hours} />
+          <AdminTextField name="instagram" label="Instagram profile link" value={settings.instagram} type="url" />
+          <AdminTextField name="instagramHandle" label="Instagram name" value={settings.instagramHandle} hint="For example, @wynter_rosegold_." />
+        </div>
+      </section>
+
+      <section id="identity" class="scroll-mt-24 border-t border-ink/15 pt-7" aria-labelledby="identity-heading">
+        <div class="mb-7">
+          <h2 id="identity-heading" class="display-md">Site identity</h2>
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ash">The name and summary used across the website and in search results.</p>
+        </div>
+        <div class="grid gap-6">
+          <AdminTextField name="name" label="Studio name" value={settings.name} />
+          <AdminTextField name="tagline" label="Short description" value={settings.tagline} />
+          <AdminTextField name="description" label="Search result summary" value={settings.description} rows={3} hint="A sentence or two describing the studio. Search engines may show it under your site name." />
+        </div>
+      </section>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-ink/15 py-7">
+        <p class="max-w-lg text-sm leading-relaxed text-ash">Your edits become public as soon as you save.</p>
+        <button type="submit" class="min-h-12 rounded-sm bg-ink px-7 text-base font-medium text-bone transition-colors hover:bg-clay disabled:opacity-50">Save changes</button>
+      </div>
     </form>
-
-    <aside class="space-y-8 lg:col-span-4 lg:col-start-9">
-      <div class="border-t border-ink/12 pt-6">
-        <p class="label text-ash">Integrations</p>
-        <ul class="mt-4 space-y-3 text-sm">
-          {
-            integrations.map((item) => (
-              <li class="flex items-baseline justify-between gap-4">
-                <span class="text-ink/80">{item.label}</span>
-                <span class="flex items-center gap-2 text-xs text-ash">
-                  <span
-                    class:list={[
-                      'inline-block h-1.5 w-1.5 rounded-full',
-                      item.on ? 'bg-moss' : 'bg-clay/60',
-                    ]}
-                  />
-                  {item.detail}
-                </span>
-              </li>
-            ))
-          }
-        </ul>
-        <p class="mt-4 text-xs leading-relaxed text-ash">
-          These are environment variables in Vercel, not editable here.
-        </p>
-      </div>
-
-      <div class="border-t border-ink/12 pt-6">
-        <p class="label text-ash">Account</p>
-        <p class="mt-3 text-sm">{admin}</p>
-        <p class="mt-1 text-xs leading-relaxed text-ash">
-          Change the password in <code>.env</code> and in Vercel &rarr;
-          Environment Variables. Sessions last twelve hours.
-        </p>
-      </div>
-    </aside>
   </div>
+
+  <details class="mt-14 border-t border-ink/10 pt-5">
+    <summary class="cursor-pointer py-2 text-sm text-ash hover:text-ink">Account and connection status</summary>
+    <div class="mt-4 grid gap-8 text-sm sm:grid-cols-2">
+      <div>
+        <p class="font-medium text-ink">Connected services</p>
+        <ul class="mt-3 space-y-2">
+          {integrations.map((item) => (
+            <li class="flex justify-between gap-4 border-b border-ink/10 pb-2">
+              <span>{item.label}</span>
+              <span class={item.ready ? 'text-moss' : 'text-clay'}>{item.ready ? 'Ready' : 'Needs setup'}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p class="font-medium text-ink">Signed in as</p>
+        <p class="mt-3 break-all text-ash">{admin}</p>
+      </div>
+    </div>
+  </details>
 </Admin>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-settings-form]');
+  const status = document.querySelector<HTMLElement>('#save-status');
+  let dirty = form?.dataset.unsaved === 'true';
+  const markDirty = () => {
+    dirty = true;
+    if (status) status.textContent = 'Unsaved changes';
+  };
+  form?.addEventListener('input', markDirty);
+  form?.addEventListener('change', markDirty);
+  form?.addEventListener('submit', (event) => {
+    if (!event.defaultPrevented && Number(form.dataset.activeUploads ?? 0) === 0) dirty = false;
+  });
+  window.addEventListener('beforeunload', (event) => {
+    if (!dirty) return;
+    event.preventDefault();
+  });
+</script>

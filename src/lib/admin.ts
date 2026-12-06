@@ -45,6 +45,8 @@ export function formatDateTime(value: Date | string | null | undefined): string 
 
 export function slugify(input: string): string {
   return input
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim()
     .replace(/['’]/g, '')

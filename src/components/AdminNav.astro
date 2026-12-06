@@ -2,10 +2,10 @@
 const path = Astro.url.pathname;
 
 const links = [
-  { href: '/admin/dashboard', label: 'Dashboard' },
+  { href: '/admin/dashboard', label: 'Overview' },
   { href: '/admin/enquiries', label: 'Enquiries' },
-  { href: '/admin/content', label: 'Content' },
-  { href: '/admin/settings', label: 'Settings' },
+  { href: '/admin/content', label: 'Projects' },
+  { href: '/admin/settings', label: 'Site editor' },
 ];
 
 const isActive = (href: string) =>
@@ -27,14 +27,14 @@ const isActive = (href: string) =>
           href="/"
           target="_blank"
           rel="noopener"
-          class="label text-ash transition-colors hover:text-ink"
+          class="inline-flex min-h-11 items-center text-sm text-ash transition-colors hover:text-ink"
         >
           View site <span aria-hidden="true">&#8599;</span>
         </a>
         <form method="post" action="/api/admin/logout">
           <button
             type="submit"
-            class="label border border-ink/20 px-3 py-2 text-ink transition-colors hover:border-ink"
+            class="min-h-11 border border-ink/20 px-4 py-2 text-sm text-ink transition-colors hover:border-ink"
           >
             Sign out
           </button>
@@ -49,7 +49,7 @@ const isActive = (href: string) =>
             href={link.href}
             aria-current={isActive(link.href) ? 'page' : undefined}
             class:list={[
-              'label whitespace-nowrap border-b-2 pb-1.5 transition-colors',
+              'inline-flex min-h-11 items-center whitespace-nowrap border-b-2 text-sm transition-colors',
               isActive(link.href)
                 ? 'border-ink text-ink'
                 : 'border-transparent text-ash hover:text-ink',
