@@ -6,7 +6,7 @@ import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
 const settings = await getSettings();
 ---
 
-<Site title="Contact" description="Studio contact details and how to start a project.">
+<Site title="Contact" description="Studio contact details and how to start a project." settings={settings}>
   <section class="mx-auto max-w-[1400px] px-5 pt-14 sm:px-8 sm:pt-20">
     <div class="grid gap-8 lg:grid-cols-12 lg:items-end">
       <h1 class="display-xl lg:col-span-7" data-reveal>Two ways in.</h1>

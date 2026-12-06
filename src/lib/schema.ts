@@ -79,8 +79,7 @@ export const waMessages = pgTable(
 );
 
 /**
- * Public portfolio entries, edited from /admin/content. The site reads these at
- * build time, so an edit goes live on the next deploy.
+ * Public portfolio entries, edited from /admin/content and read on each request.
  */
 export const siteProjects = pgTable(
   'site_projects',

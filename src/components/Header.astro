@@ -1,7 +1,8 @@
 ---
-import { getSettings } from '../lib/settings';
+import type { StudioSettings } from '../lib/settings';
 
-const settings = await getSettings();
+interface Props { settings: StudioSettings }
+const { settings } = Astro.props;
 const path = Astro.url.pathname;
 
 const links = [

@@ -1,8 +1,9 @@
 ---
-import { getSettings } from '../lib/settings';
+import type { StudioSettings } from '../lib/settings';
 import { whatsappEnabled, whatsappLink } from '../lib/whatsapp';
 
-const settings = await getSettings();
+interface Props { settings: StudioSettings }
+const { settings } = Astro.props;
 const year = new Date().getFullYear();
 ---
 

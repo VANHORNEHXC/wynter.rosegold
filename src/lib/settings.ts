@@ -91,8 +91,8 @@ export function phoneHrefFor(phone: string): string {
 }
 
 /**
- * Saved settings on top of the defaults in src/lib/site.ts. Read at build time
- * by the public pages; falls back to the file if the database is unreachable.
+ * Saved settings on top of the defaults in src/lib/site.ts. Public pages read
+ * them on each request; fall back to the file if the database is unreachable.
  */
 export async function getSettings(): Promise<StudioSettings> {
   const db = getDb();

@@ -6,7 +6,6 @@ import {
   RESEND_API_KEY,
   INTAKE_NOTIFY_TO,
   INTAKE_NOTIFY_FROM,
-  VERCEL_DEPLOY_HOOK_URL,
   BLOB_READ_WRITE_TOKEN,
 } from 'astro:env/server';
 import { SESSION_COOKIE, readSession } from '../../lib/auth';
@@ -44,7 +43,6 @@ const settings = await getSettings();
 
 const saved = Astro.url.searchParams.get('saved');
 const error = Astro.url.searchParams.get('error');
-const publish = Astro.url.searchParams.get('publish');
 
 const blobConfigured = Boolean(BLOB_READ_WRITE_TOKEN);
 const resendConfigured = Boolean(
@@ -66,11 +64,6 @@ const integrations = [
     label: 'File uploads',
     on: blobConfigured,
     detail: blobConfigured ? 'Token present; Public store required for site media' : 'BLOB_READ_WRITE_TOKEN not set',
-  },
-  {
-    label: 'Publish hook',
-    on: Boolean(VERCEL_DEPLOY_HOOK_URL),
-    detail: VERCEL_DEPLOY_HOOK_URL ? 'Deploy hook configured' : 'VERCEL_DEPLOY_HOOK_URL not set',
   },
 ];
 
@@ -125,7 +118,7 @@ const labelClass = 'label block text-ash';
 <Admin
   title="Settings"
   heading="Studio settings"
-  description="The details the public site reads at build time, plus the services behind the intake."
+  description="Edit site text and media. Saved changes appear on the public site immediately."
 >
   <a
     slot="actions"
@@ -140,7 +133,7 @@ const labelClass = 'label block text-ash';
   {
     saved && (
       <p class="mb-6 border border-moss/30 bg-moss/10 px-4 py-3 text-sm text-moss">
-        Settings saved. Publish to put them live.
+        Settings saved. Changes are live now.
       </p>
     )
   }
@@ -148,28 +141,6 @@ const labelClass = 'label block text-ash';
     error && (
       <p class="mb-6 border border-clay/40 bg-clay/10 px-4 py-3 text-sm text-clay">
         Could not save. Check the database connection.
-      </p>
-    )
-  }
-  {
-    publish === 'ok' && (
-      <p class="mb-6 border border-moss/30 bg-moss/10 px-4 py-3 text-sm text-moss">
-        Deploy triggered. The site rebuilds in a minute or two.
-      </p>
-    )
-  }
-  {
-    publish === 'unconfigured' && (
-      <p class="mb-6 border border-clay/40 bg-clay/10 px-4 py-3 text-sm text-clay">
-        No deploy hook configured. Add <code>VERCEL_DEPLOY_HOOK_URL</code> in
-        Vercel to publish from here.
-      </p>
-    )
-  }
-  {
-    publish === 'failed' && (
-      <p class="mb-6 border border-clay/40 bg-clay/10 px-4 py-3 text-sm text-clay">
-        The deploy hook refused the call. Check the URL in Vercel.
       </p>
     )
   }
@@ -213,7 +184,7 @@ const labelClass = 'label block text-ash';
       <div class="mt-10 border-t border-ink/12 pt-8">
         <h2 class="display-md">Site photos and video</h2>
         <p class="mt-2 max-w-xl text-sm leading-relaxed text-ash">
-          Upload your original files to a Public Vercel Blob store, then save settings and publish. MP4 or WebM works for video; a photo remains the poster and reduced-motion fallback.
+          Upload your original files to a Public Vercel Blob store, then save settings to show them on the site. MP4 or WebM works for video; a photo remains the poster and reduced-motion fallback.
         </p>
         <div class="mt-7 grid gap-8 sm:grid-cols-2">
           {mediaFields.map((item) => (
@@ -239,21 +210,6 @@ const labelClass = 'label block text-ash';
     </form>
 
     <aside class="space-y-8 lg:col-span-4 lg:col-start-9">
-      <div class="border-t border-ink/12 pt-6">
-        <p class="label text-ash">Publish</p>
-        <p class="mt-3 text-sm leading-relaxed text-ash">
-          The public pages are static, so edits appear after the next build.
-        </p>
-        <form method="post" action="/api/admin/publish" class="mt-4">
-          <button
-            type="submit"
-            class="w-full border border-ink px-5 py-3 text-[0.8125rem] uppercase tracking-[0.1em] text-ink transition-colors hover:bg-ink hover:text-bone"
-          >
-            Publish changes
-          </button>
-        </form>
-      </div>
-
       <div class="border-t border-ink/12 pt-6">
         <p class="label text-ash">Integrations</p>
         <ul class="mt-4 space-y-3 text-sm">

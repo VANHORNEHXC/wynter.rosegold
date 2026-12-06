@@ -10,7 +10,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/');
   const isAdminApi = pathname.startsWith('/api/admin/');
 
-  if (!isAdminPage && !isAdminApi) return next();
+  if (!isAdminPage && !isAdminApi) {
+    const response = await next();
+    const pagePath = pathname.replace(/\/+$/, '') || '/';
+    if (
+      pagePath === '/' || pagePath === '/projects' || pagePath.startsWith('/projects/') ||
+      pagePath === '/contact' || pagePath === '/submit'
+    ) {
+      response.headers.set('cache-control', 'no-store');
+    }
+    return response;
+  }
 
   const email = readSession(context.cookies.get(SESSION_COOKIE)?.value);
 

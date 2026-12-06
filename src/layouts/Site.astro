@@ -2,17 +2,20 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { getSettings, type StudioSettings } from '../lib/settings';
 
 interface Props {
   title?: string;
   description?: string;
+  settings?: StudioSettings;
 }
 
-const { title, description } = Astro.props;
+const { title, description, settings: suppliedSettings } = Astro.props;
+const settings = suppliedSettings ?? await getSettings();
 ---
 
-<Base title={title} description={description}>
-  <Header slot="header" />
+<Base title={title} description={description} settings={settings}>
+  <Header slot="header" settings={settings} />
   <slot />
-  <Footer slot="footer" />
+  <Footer slot="footer" settings={settings} />
 </Base>

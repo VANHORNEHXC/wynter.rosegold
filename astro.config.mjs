@@ -5,9 +5,9 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://wynterrosegold.com',
 
-  // Static by default: every page is prebuilt. The two API routes opt out
-  // with `export const prerender = false` and run as Vercel Functions.
-  output: 'static',
+  // Public pages read saved content on each request, so media edits appear
+  // after Save without triggering another deployment.
+  output: 'server',
   compressHTML: true,
   adapter: vercel(),
 
@@ -55,12 +55,6 @@ export default defineConfig({
       }),
       // Signs the session cookie. Rotating it signs everyone out.
       ADMIN_SESSION_SECRET: envField.string({
-        context: 'server',
-        access: 'secret',
-        optional: true,
-      }),
-      // Vercel deploy hook the admin calls after editing content.
-      VERCEL_DEPLOY_HOOK_URL: envField.string({
         context: 'server',
         access: 'secret',
         optional: true,

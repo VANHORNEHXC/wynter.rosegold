@@ -1,22 +1,15 @@
 ---
+export const prerender = false;
+
 import Site from '../../layouts/Site.astro';
 import { getProjects } from '../../lib/projects';
 import { marked } from 'marked';
 
-export async function getStaticPaths() {
-  const projects = await getProjects();
-
-  return projects.map((project, i) => ({
-    params: { slug: project.slug },
-    props: {
-      project,
-      next:
-        projects.length > 1 ? projects[(i + 1) % projects.length] : null,
-    },
-  }));
-}
-
-const { project, next } = Astro.props;
+const projects = await getProjects();
+const projectIndex = projects.findIndex((item) => item.slug === Astro.params.slug);
+const project = projects[projectIndex];
+if (!project) return new Response('Project not found.', { status: 404 });
+const next = projects.length > 1 ? projects[(projectIndex + 1) % projects.length] : null;
 const { title, location, year, discipline, summary, cover, coverAlt, gallery } =
   project;
 

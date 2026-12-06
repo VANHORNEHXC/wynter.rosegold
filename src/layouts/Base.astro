@@ -1,20 +1,21 @@
 ---
 import '../styles/global.css';
 import { site } from '../lib/site';
-import { getSettings } from '../lib/settings';
+import type { StudioSettings } from '../lib/settings';
 
 interface Props {
   title?: string;
   description?: string;
+  settings?: StudioSettings;
 }
 
-const { title, description } = Astro.props;
+const { title, description, settings = site } = Astro.props;
 const pageTitle = title
-  ? `${title} | ${site.name}`
-  : `${site.name} | ${site.tagline}`;
-const metaDescription = description ?? site.description;
+  ? `${title} | ${settings.name}`
+  : `${settings.name} | ${settings.tagline}`;
+const metaDescription = description ?? settings.description;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const heroImage = (await getSettings()).homeHeroImage;
+const heroImage = settings.homeHeroImage;
 const ogImage = heroImage ? new URL(heroImage, Astro.site) : null;
 ---
 
