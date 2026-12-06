@@ -1,0 +1,43 @@
+---
+import { normalizeHex } from '../lib/theme';
+
+interface Props {
+  name: string;
+  label: string;
+  value: string;
+  fallback: string;
+  hint?: string;
+}
+
+const { name, label, value, fallback, hint } = Astro.props;
+const shown = normalizeHex(value) ?? normalizeHex(fallback) ?? '#000000';
+const inputClass =
+  'mt-2 min-h-12 w-full min-w-0 rounded-sm border border-ink/20 bg-paper px-4 py-3 font-mono text-base uppercase tracking-wide text-ink outline-none transition-colors focus:border-clay focus-visible:outline-2';
+---
+
+<div data-color-field class="min-w-0">
+  <label for={name} class="block text-base font-medium text-ink">{label}</label>
+  {hint && <p id={`${name}-hint`} class="mt-1 text-sm leading-relaxed text-ash">{hint}</p>}
+  <div class="flex items-end gap-3">
+    <input
+      id={name}
+      name={name}
+      type="text"
+      value={shown}
+      maxlength="7"
+      spellcheck="false"
+      autocomplete="off"
+      autocapitalize="off"
+      pattern="#?[0-9a-fA-F]{6}"
+      aria-describedby={hint ? `${name}-hint` : undefined}
+      class={inputClass}
+    />
+    <input
+      type="color"
+      value={shown}
+      data-color-picker
+      aria-label={`${label}: choose a colour`}
+      class="h-12 w-14 shrink-0 cursor-pointer rounded-sm border border-ink/20 bg-paper p-1"
+    />
+  </div>
+</div>

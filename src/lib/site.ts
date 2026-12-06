@@ -1,4 +1,7 @@
+import { paletteDefaults } from './theme';
+
 export const site = {
+  ...paletteDefaults,
   name: 'Wynter Rosegold',
   tagline: 'Architecture and interiors',
   description:

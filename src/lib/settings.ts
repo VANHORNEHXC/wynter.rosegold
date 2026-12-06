@@ -3,6 +3,9 @@ import { getDb } from './db';
 import { siteSettings } from './schema';
 import { site } from './site';
 import { isSampleImage } from './media';
+import { normalizeHex, palette } from './theme';
+
+const paletteKeys = new Set<string>(palette.map((token) => token.setting));
 
 export type StudioSettings = {
   name: string;
@@ -15,6 +18,14 @@ export type StudioSettings = {
   instagram: string;
   instagramHandle: string;
   hours: string;
+  colorBone: string;
+  colorPaper: string;
+  colorSand: string;
+  colorInk: string;
+  colorAsh: string;
+  colorRosegold: string;
+  colorClay: string;
+  colorMoss: string;
   homeHeadline: string;
   homeIntro: string;
   homeStudioHeadline: string;
@@ -53,6 +64,14 @@ export const editableSettings = [
   'instagram',
   'instagramHandle',
   'hours',
+  'colorBone',
+  'colorPaper',
+  'colorSand',
+  'colorInk',
+  'colorAsh',
+  'colorRosegold',
+  'colorClay',
+  'colorMoss',
   'homeHeadline',
   'homeIntro',
   'homeStudioHeadline',
@@ -136,7 +155,13 @@ export async function saveSettings(
 
   const rows = Object.entries(input)
     .filter(([, value]) => typeof value === 'string')
-    .map(([key, value]) => ({ key, value: String(value).trim() }));
+    .map(([key, value]) => {
+      const trimmed = String(value).trim();
+      // A colour that does not parse is stored as empty, so the stylesheet
+      // default applies rather than a broken custom property.
+      const next = paletteKeys.has(key) ? normalizeHex(trimmed) ?? '' : trimmed;
+      return { key, value: next };
+    });
 
   if (rows.length === 0) return;
 

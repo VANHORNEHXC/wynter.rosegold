@@ -4,6 +4,7 @@ import '../styles/global.css';
 import { site } from '../lib/site';
 import type { StudioSettings } from '../lib/settings';
 import { defaultLocale, dictionary } from '../lib/i18n';
+import { normalizeHex, paletteStyle } from '../lib/theme';
 
 interface Props {
   title?: string;
@@ -23,10 +24,14 @@ const heroImage = settings.homeHeroImage;
 const ogImage = heroImage ? new URL(heroImage, Astro.site) : null;
 const ogLocale = locale === 'es' ? 'es_ES' : locale === 'fr' ? 'fr_FR' : 'en_GB';
 const isAdmin = Astro.url.pathname.startsWith('/admin');
+// The saved palette applies to the public site. The admin keeps the original
+// colours so a poor choice cannot lock the studio out of its own editor.
+const paletteCss = isAdmin ? undefined : paletteStyle(settings);
+const themeColor = normalizeHex(settings.colorBone) ?? '#f3efe6';
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} style={paletteCss}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -34,7 +39,7 @@ const isAdmin = Astro.url.pathname.startsWith('/admin');
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#f3efe6" />
+    <meta name="theme-color" content={themeColor} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={metaDescription} />
     <meta property="og:type" content="website" />

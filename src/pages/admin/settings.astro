@@ -13,6 +13,8 @@ import { editableSettings, getSettings, phoneHrefFor, saveSettings } from '../..
 import { whatsappEnabled } from '../../lib/whatsapp';
 import AdminMediaField from '../../components/AdminMediaField.astro';
 import AdminTextField from '../../components/AdminTextField.astro';
+import AdminColorField from '../../components/AdminColorField.astro';
+import { normalizeHex, palette } from '../../lib/theme';
 
 const admin = readSession(Astro.cookies.get(SESSION_COOKIE)?.value);
 if (!admin) return Astro.redirect('/admin');
@@ -41,6 +43,7 @@ const sections = [
   { id: 'studio', label: 'Studio story', detail: 'About the practice and materials' },
   { id: 'services', label: 'Services', detail: 'Three service blocks' },
   { id: 'contact', label: 'Contact', detail: 'How clients reach you' },
+  { id: 'palette', label: 'Colour palette', detail: 'The colours used across the site' },
   { id: 'identity', label: 'Site identity', detail: 'Name and search description' },
 ];
 const services = [
@@ -181,6 +184,44 @@ const integrations = [
         </div>
       </section>
 
+      <section id="palette" class="scroll-mt-24 border-t border-ink/15 pt-7" aria-labelledby="palette-heading">
+        <div class="mb-7">
+          <h2 id="palette-heading" class="display-md">Colour palette</h2>
+          <p class="mt-2 max-w-2xl text-base leading-relaxed text-ash">
+            Type a colour code such as <span class="font-mono">#f3efe6</span>, or use the picker beside it. Saving applies the palette to every public page.
+          </p>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2">
+          {palette.map((token) => (
+            <AdminColorField
+              name={token.setting}
+              label={token.label}
+              value={settings[token.setting]}
+              fallback={token.default}
+              hint={token.role}
+            />
+          ))}
+        </div>
+        <div class="mt-8 border-t border-ink/10 pt-6">
+          <p class="text-sm font-medium text-ink">Palette preview</p>
+          <ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {palette.map((token) => (
+              <li class="min-w-0">
+                <span
+                  data-palette-chip={token.key}
+                  style={`background-color:${normalizeHex(settings[token.setting]) ?? token.default}`}
+                  class="block h-14 rounded-sm border border-ink/10"
+                ></span>
+                <span class="mt-2 block truncate text-sm text-ash">{token.label}</span>
+                <span data-palette-hex={token.key} class="num mt-0.5 block font-mono text-xs uppercase text-ash">
+                  {normalizeHex(settings[token.setting]) ?? token.default}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <section id="identity" class="scroll-mt-24 border-t border-ink/15 pt-7" aria-labelledby="identity-heading">
         <div class="mb-7">
           <h2 id="identity-heading" class="display-md">Site identity</h2>
@@ -223,6 +264,8 @@ const integrations = [
 </Admin>
 
 <script>
+  import { normalizeHex } from '../../lib/theme';
+
   const form = document.querySelector<HTMLFormElement>('[data-settings-form]');
   const status = document.querySelector<HTMLElement>('#save-status');
   let dirty = form?.dataset.unsaved === 'true';
@@ -239,4 +282,33 @@ const integrations = [
     if (!dirty) return;
     event.preventDefault();
   });
+
+  const paintSwatch = (name: string, hex: string) => {
+    const key = name.replace(/^color/, '').toLowerCase();
+    const chip = document.querySelector<HTMLElement>(`[data-palette-chip="${key}"]`);
+    const hexLabel = document.querySelector<HTMLElement>(`[data-palette-hex="${key}"]`);
+    if (chip) chip.style.backgroundColor = hex;
+    if (hexLabel) hexLabel.textContent = hex;
+  };
+
+  for (const field of document.querySelectorAll<HTMLElement>('[data-color-field]')) {
+    const text = field.querySelector<HTMLInputElement>('input[type="text"]');
+    const picker = field.querySelector<HTMLInputElement>('input[type="color"]');
+    if (!text || !picker) continue;
+
+    text.addEventListener('input', () => {
+      const hex = normalizeHex(text.value);
+      if (!hex) return;
+      picker.value = hex;
+      paintSwatch(text.name, hex);
+    });
+    text.addEventListener('blur', () => {
+      const hex = normalizeHex(text.value);
+      if (hex) text.value = hex;
+    });
+    picker.addEventListener('input', () => {
+      text.value = picker.value;
+      paintSwatch(text.name, picker.value);
+    });
+  }
 </script>
